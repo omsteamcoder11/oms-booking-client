@@ -53,6 +53,27 @@ export default function LoginPage() {
     finally { setIsLoading(false); }
   };
 
+const handleSendOtpDirect = async (targetEmail) => {
+  setIsLoading(true); setError("");
+  try {
+    const res = await fetch(`${API_URL}/api/auth/send-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: targetEmail }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setScreen("enter-otp");
+      setSuccessMsg(`OTP sent to ${targetEmail}`);
+      setOtp(["","","","","",""]);
+    } else {
+      setError(data.error || "Failed to send OTP.");
+      setScreen("choose");
+    }
+  } catch { setError("Server error."); setScreen("choose"); }
+  finally { setIsLoading(false); }
+};
+
   const handleVerifyOtp = async () => {
     const code = otp.join("");
     if (code.length !== 6) return setError("Enter all 6 digits.");
@@ -162,8 +183,14 @@ export default function LoginPage() {
 
                   {/* LOGIN WITH OTP */}
                   <motion.button whileHover={{ scale:1.02 }} whileTap={{ scale:0.98 }}
-                    onClick={() => { setOtpMode("otp"); setScreen("otp"); setError(""); }}
-                    style={{ width:"100%", padding:"18px 20px", background:"rgba(255,255,255,0.04)", border:"1px solid rgba(99,102,241,0.3)", borderRadius:"16px", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+onClick={() => {
+  setOtpMode("otp");
+  setError("");
+  const target = localStorage.getItem("paymentEmail") || email;
+  if (!target) { setError("No email found. Please use Email OTP."); return; }
+  setEmail(target);
+  handleSendOtpDirect(target);
+}}                    style={{ width:"100%", padding:"18px 20px", background:"rgba(255,255,255,0.04)", border:"1px solid rgba(99,102,241,0.3)", borderRadius:"16px", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
                     <div style={{ display:"flex", alignItems:"center", gap:"14px" }}>
                       <div style={{ width:"44px", height:"44px", borderRadius:"12px", background:"rgba(99,102,241,0.15)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:"22px" }}>🛡️</div>
                       <div style={{ textAlign:"left" }}>

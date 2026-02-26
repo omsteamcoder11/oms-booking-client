@@ -1,114 +1,219 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Mail, ArrowLeft, CheckCircle, AlertCircle, 
-  Sparkles, ShieldCheck, Zap, Globe, MapPin, Phone, User, Building2,
-  Wrench, Cloud, Package, MessageCircle, Link2, Image as ImageIcon 
+import {
+  CheckCircle, AlertCircle, Sparkles, ShieldCheck, Mail,
+  MapPin, Phone, Building2, MessageCircle, Link2, Image as ImageIcon,
+  Loader2, Globe, Package, KeyRound, Zap
 } from "lucide-react";
 
 export default function Onboarding({ email: propEmail }) {
   const [form, setForm] = useState({
-    name: "",
-    phone: "",
-    whatsapp: "",
-    business_name: "",
-    services: "",
-    products: "",
-    logo_url: "",
-    address: "",
-    reference_websites: "",
-    media_links: "",
+    name: "", phone: "", whatsapp: "", business_name: "",
+    services: "", products: "", logo_url: "", address: "",
+    reference_websites: "", media_links: "",
   });
 
-  const [email, setEmail] = useState(propEmail || "");
+  const getEmailFromUrl = () => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("email") || "";
+  };
+
+  const [email, setEmail] = useState(() => propEmail || getEmailFromUrl() || "");
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
-  const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
-  const [showOtpInput, setShowOtpInput] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isAutoLogging, setIsAutoLogging] = useState(true);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
   const [completed, setCompleted] = useState(false);
+  const otpRefs = useRef([]);
+
+  // "idle" | "login_otp_verify" | "email_otp_email" | "email_otp_verify"
+  const [authStep, setAuthStep] = useState("idle");
 
   const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
-
   const totalSteps = Object.keys(form).length;
   const filledFields = Object.values(form).filter((v) => v && String(v).trim() !== "").length;
   const progress = totalSteps > 0 ? Math.round((filledFields / totalSteps) * 100) : 0;
-
   const updateForm = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  const handleOtpChange = (index, value) => {
-    if (value.length > 1) return;
-    const newOtp = [...otp]; newOtp[index] = value; setOtp(newOtp);
-    if (value !== "" && index < 5) {
-      const next = document.getElementById(`otp-${index + 1}`);
-      if (next) next.focus();
-    }
+  const loadUserIntoForm = (user) => {
+    if (!user) return;
+    setForm({
+      name: user.name || "", phone: user.phone || "", whatsapp: user.whatsapp || "",
+      business_name: user.business_name || "", services: user.services || "",
+      products: user.products || "", logo_url: user.logo_url || "",
+      address: user.address || "", reference_websites: user.reference_websites || "",
+      media_links: user.media_links || "",
+    });
   };
 
-  const handleOtpKeyDown = (index, e) => {
-    if (e.key === "Backspace" && !otp[index] && index > 0) {
-      const prev = document.getElementById(`otp-${index - 1}`);
-      if (prev) prev.focus();
-    }
-  };
+  // Silent token check on mount
+  useEffect(() => {
+    const tryAutoLogin = async () => {
+      const token = localStorage.getItem("authToken");
+      const savedEmail = localStorage.getItem("authEmail");
+      if (!token || !savedEmail) { setIsAutoLogging(false); return; }
+      try {
+        const res = await fetch(`${API_URL}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const d = await res.json();
+          setEmail(savedEmail);
+          loadUserIntoForm(d.user);
+          setOtpVerified(true);
+        }
+      } catch {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("authEmail");
+      } finally {
+        setIsAutoLogging(false);
+      }
+    };
+    tryAutoLogin();
+  }, []);
 
-  const handleSendOtp = async () => {
-    if (!email) { setError("Please enter your email first"); return; }
+  // ─────────────────────────────────────────────────────────────────────────
+  // BUTTON 1 — Auto Login
+  // Uses saved token → loads user data → goes straight to form.
+  // ─────────────────────────────────────────────────────────────────────────
+  const handleAutoLogin = async () => {
     setIsLoading(true); setError("");
     try {
+      const token = localStorage.getItem("authToken");
+      const savedEmail = localStorage.getItem("authEmail");
+      if (token && savedEmail) {
+        const res = await fetch(`${API_URL}/api/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const d = await res.json();
+          setEmail(savedEmail);
+          loadUserIntoForm(d.user);
+        }
+      }
+    } catch {
+      // silent — still go to form
+    } finally {
+      setIsLoading(false);
+      setOtpVerified(true);
+    }
+  };
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // BUTTON 2 — Login with Login OTP
+  // Gets email from URL ?email= (payment record) → sends OTP → shows OTP boxes
+  // ─────────────────────────────────────────────────────────────────────────
+  const handleLoginOtp = async () => {
+    setError(""); setSuccess("");
+    const targetEmail = getEmailFromUrl() || propEmail || localStorage.getItem("authEmail") || "";
+    if (!targetEmail) {
+      setError("Email not found. Please use Login with Email OTP instead.");
+      return;
+    }
+    setIsLoading(true);
+    try {
       const res = await fetch(`${API_URL}/api/auth/send-otp`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: targetEmail }),
       });
       if (res.ok) {
-        setOtpSent(true); setShowOtpInput(true);
-        setSuccess("Code sent successfully");
-      } else { setError("Failed to send code"); }
-    } catch { setError("Network error"); }
+        setEmail(targetEmail);
+        setSuccess(`OTP sent to ${targetEmail}`);
+        setAuthStep("login_otp_verify");
+        setOtp(["", "", "", "", "", ""]);
+        setTimeout(() => otpRefs.current[0]?.focus(), 150);
+      } else {
+        const data = await res.json();
+        setError(data.error || "Failed to send OTP. Please try again.");
+      }
+    } catch { setError("Network error. Please try again."); }
     finally { setIsLoading(false); }
   };
 
-  const handleVerifyOtp = async () => {
-    const otpString = otp.join("");
-    if (otpString.length !== 6) { setError("Enter full 6-digit code"); return; }
+  // ─────────────────────────────────────────────────────────────────────────
+  // BUTTON 3 — Login with Email OTP
+  // User manually types their email → OTP sent → OTP screen → form.
+  // ─────────────────────────────────────────────────────────────────────────
+  const handleSendEmailOtp = async () => {
+    if (!email) { setError("Please enter your email address"); return; }
+    setIsLoading(true); setError(""); setSuccess("");
+    try {
+      const res = await fetch(`${API_URL}/api/auth/send-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (res.ok) {
+        setSuccess(`OTP sent to ${email}`);
+        setAuthStep("email_otp_verify");
+        setOtp(["", "", "", "", "", ""]);
+        setTimeout(() => otpRefs.current[0]?.focus(), 150);
+      } else {
+        const data = await res.json();
+        setError(data.error || "Failed to send OTP. Please try again.");
+      }
+    } catch { setError("Network error. Please try again."); }
+    finally { setIsLoading(false); }
+  };
+
+  // ── OTP Verify (shared for both OTP flows) ────────────────────────────────
+  const handleVerifyOtp = async (otpString) => {
+    const code = otpString || otp.join("");
+    if (code.length !== 6) return;
     setIsLoading(true); setError("");
     try {
       const res = await fetch(`${API_URL}/api/auth/verify-otp`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp: otpString }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, otp: code }),
       });
       const data = await res.json();
       if (res.ok && data.login) {
         localStorage.setItem("authToken", data.token);
-        if (data.user) {
-          setForm({
-            name: data.user.name || "",
-            phone: data.user.phone || "",
-            whatsapp: data.user.whatsapp || "",
-            business_name: data.user.business_name || "",
-            services: data.user.services || "",
-            products: data.user.products || "",
-            logo_url: data.user.logo_url || "",
-            address: data.user.address || "",
-            reference_websites: data.user.reference_websites || "",
-            media_links: data.user.media_links || "",
-          });
-        }
+        localStorage.setItem("authEmail", email);
+        loadUserIntoForm(data.user);
         setOtpVerified(true);
       } else {
-        setError(data.error || "Invalid code");
+        setError(data.error || "Invalid OTP. Try again.");
         setOtp(["", "", "", "", "", ""]);
+        setTimeout(() => otpRefs.current[0]?.focus(), 100);
       }
-    } catch { setError("Verification failed"); }
+    } catch { setError("Verification failed."); }
     finally { setIsLoading(false); }
   };
 
+  const handleOtpChange = (index, value) => {
+    if (!/^\d?$/.test(value)) return;
+    const newOtp = [...otp]; newOtp[index] = value; setOtp(newOtp);
+    if (value !== "" && index < 5) otpRefs.current[index + 1]?.focus();
+    if (newOtp.join("").length === 6 && !newOtp.includes("")) handleVerifyOtp(newOtp.join(""));
+  };
+  const handleOtpKeyDown = (index, e) => {
+    if (e.key === "Backspace" && !otp[index] && index > 0) otpRefs.current[index - 1]?.focus();
+  };
+  const handleOtpPaste = (e) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    const newOtp = [...otp];
+    pasted.split("").forEach((ch, i) => { if (i < 6) newOtp[i] = ch; });
+    setOtp(newOtp);
+    otpRefs.current[Math.min(pasted.length, 5)]?.focus();
+    if (pasted.length === 6) handleVerifyOtp(pasted);
+  };
+
+  const resetToIdle = () => {
+    setAuthStep("idle"); setOtp(["","","","","",""]); setError(""); setSuccess("");
+  };
+
+  // ── Auto-save ─────────────────────────────────────────────────────────────
   const saveProfile = useCallback(async (finalize = false) => {
-    if (!email || !otpVerified) return;
+    if (!otpVerified) return;
     try {
       setSaving(true);
       const token = localStorage.getItem("authToken");
@@ -118,236 +223,278 @@ export default function Onboarding({ email: propEmail }) {
         body: JSON.stringify({ email, ...form }),
       });
       if (res.ok) setLastSaved(new Date());
-      if (finalize) {
-        setCompleted(true);
-        setTimeout(() => { window.location.href = "/"; }, 2500);
-      }
+      if (finalize) { setCompleted(true); setTimeout(() => { window.location.href = "/"; }, 2500); }
     } catch (err) { console.error(err); }
     finally { setSaving(false); }
   }, [form, email, otpVerified, API_URL]);
 
   useEffect(() => {
-    if (!otpVerified || !email) return;
+    if (!otpVerified) return;
     const timer = setTimeout(() => saveProfile(false), 1500);
     return () => clearTimeout(timer);
-  }, [form, otpVerified, email]);
+  }, [form, otpVerified]);
 
-  const inputClass = `
-    w-full px-4 py-3 md:py-4 rounded-xl md:rounded-2xl bg-gray-50 border border-gray-200
-    text-gray-900 placeholder-gray-400 focus:border-orange-500 
-    focus:bg-white focus:ring-4 focus:ring-orange-500/10
-    transition-all duration-300 outline-none text-sm md:text-base font-medium
-  `;
+  const inp = `w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 placeholder-gray-400 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/10 transition-all outline-none text-sm font-medium`;
 
-  // --- AUTH VIEW ---
-  if (!otpVerified) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-orange-50 to-white flex items-center justify-center p-4">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }} 
-          animate={{ opacity: 1, scale: 1 }} 
-          className="max-w-4xl w-full grid grid-cols-1 lg:grid-cols-2 bg-white/80 backdrop-blur-xl rounded-[2rem] md:rounded-[2.5rem] shadow-2xl shadow-orange-900/5 border border-white overflow-hidden"
-        >
-          {/* Left Branding Panel (Desktop Only) */}
-          <div className="hidden lg:flex flex-col justify-between p-12 bg-gray-900 text-white relative">
-            <div className="relative z-10">
-              <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center mb-6">
-                <ShieldCheck size={28} />
+  const OtpGrid = () => (
+    <div className="flex gap-2" onPaste={handleOtpPaste}>
+      {otp.map((digit, i) => (
+        <input key={i} ref={(el) => (otpRefs.current[i] = el)} type="text" inputMode="numeric"
+          maxLength={1} value={digit}
+          onChange={(e) => handleOtpChange(i, e.target.value.replace(/\D/g, ""))}
+          onKeyDown={(e) => handleOtpKeyDown(i, e)}
+          className={`w-full aspect-square text-center border-2 rounded-xl text-lg font-black outline-none transition-all
+            ${digit ? "border-orange-500 text-orange-600 bg-orange-50" : "border-gray-100 bg-white"}
+            focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10`} />
+      ))}
+    </div>
+  );
+
+  // ── Splash loader ─────────────────────────────────────────────────────────
+  if (isAutoLogging) return (
+    <div className="min-h-screen bg-white flex items-center justify-center">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col items-center gap-3">
+        <div className="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center">
+          <Loader2 size={24} className="text-white animate-spin" />
+        </div>
+        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">Loading...</p>
+      </motion.div>
+    </div>
+  );
+
+  // ── AUTH VIEW ─────────────────────────────────────────────────────────────
+  if (!otpVerified) return (
+    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-50 flex items-center justify-center p-5">
+      <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+        className="w-full max-w-sm bg-white rounded-3xl shadow-lg border border-gray-100 p-7">
+
+        <AnimatePresence mode="wait">
+
+          {/* ══ IDLE — 3 buttons ══ */}
+          {authStep === "idle" && (
+            <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-4">
+              <div>
+                <h2 className="text-2xl font-black text-gray-900">Welcome</h2>
+                <p className="text-xs text-gray-400 mt-1">Choose how you want to continue</p>
               </div>
-              <h2 className="text-3xl font-black leading-tight text-white">Secure Business Onboarding.</h2>
-              <p className="text-gray-400 mt-3">Start your digital transformation journey today.</p>
+
+              {/* ① Auto Login */}
+              <button onClick={handleAutoLogin} disabled={isLoading}
+                className="w-full py-4 rounded-xl font-black text-sm bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-[0.97] flex items-center justify-center gap-2 shadow-md shadow-orange-100 disabled:opacity-60">
+                {isLoading ? <Loader2 size={15} className="animate-spin" /> : <Zap size={16} />}
+                Auto Login
+              </button>
+
+              <div className="flex items-center gap-3">
+                <div className="flex-1 h-px bg-gray-100" />
+                <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">or</span>
+                <div className="flex-1 h-px bg-gray-100" />
+              </div>
+
+              {/* ② Login OTP — auto sends to payment email, shows OTP boxes immediately */}
+              <button onClick={handleLoginOtp} disabled={isLoading}
+                className="w-full py-4 rounded-xl font-black text-sm bg-gray-900 text-white hover:bg-gray-700 transition-all active:scale-[0.97] flex items-center justify-center gap-2 disabled:opacity-60">
+                {isLoading ? <Loader2 size={15} className="animate-spin" /> : <KeyRound size={16} />}
+                Login with Login OTP
+              </button>
+
+              {/* ③ Email OTP — user types email */}
+              <button onClick={() => { setError(""); setSuccess(""); setAuthStep("email_otp_email"); }}
+                className="w-full py-4 rounded-xl font-black text-sm bg-white text-gray-900 border-2 border-gray-200 hover:border-orange-400 hover:bg-orange-50 transition-all active:scale-[0.97] flex items-center justify-center gap-2">
+                <Mail size={16} /> Login with Email OTP
+              </button>
+
+              {error && (
+                <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                  className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-100 rounded-xl text-red-500 text-[11px] font-bold">
+                  <AlertCircle size={12} /> {error}
+                </motion.p>
+              )}
+            </motion.div>
+          )}
+
+          {/* ══ LOGIN OTP VERIFY — OTP boxes, email auto-sent from payment record ══ */}
+          {authStep === "login_otp_verify" && (
+            <motion.div key="login_otp_verify" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
+              <div>
+                <button onClick={resetToIdle} className="text-[11px] font-bold text-gray-400 mb-3 flex items-center gap-1 hover:text-orange-500 transition-colors">← Back</button>
+                <h2 className="text-2xl font-black text-gray-900">Enter OTP</h2>
+                <p className="text-xs text-gray-400 mt-1">OTP sent to <span className="font-bold text-gray-700">{email}</span></p>
+              </div>
+              <AnimatePresence>
+                {error && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-100 rounded-xl text-red-500 text-[11px] font-bold">
+                  <AlertCircle size={12} /> {error}</motion.p>}
+                {success && !error && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  className="flex items-center gap-2 px-3 py-2.5 bg-green-50 border border-green-100 rounded-xl text-green-600 text-[11px] font-bold">
+                  <CheckCircle size={12} /> {success}</motion.p>}
+              </AnimatePresence>
+              <OtpGrid />
+              {isLoading && (
+                <div className="flex items-center justify-center gap-2 text-orange-500 text-xs font-bold">
+                  <Loader2 size={12} className="animate-spin" /> Verifying...
+                </div>
+              )}
+              <button onClick={handleLoginOtp} disabled={isLoading}
+                className="w-full py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-500 hover:bg-gray-50 transition-all">
+                Resend OTP
+              </button>
+            </motion.div>
+          )}
+
+          {/* ══ EMAIL OTP — enter email manually ══ */}
+          {authStep === "email_otp_email" && (
+            <motion.div key="email_otp_email" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
+              <div>
+                <button onClick={resetToIdle} className="text-[11px] font-bold text-gray-400 mb-3 flex items-center gap-1 hover:text-orange-500 transition-colors">← Back</button>
+                <h2 className="text-2xl font-black text-gray-900">Enter Your Email</h2>
+                <p className="text-xs text-gray-400 mt-1">We'll send an OTP to your email</p>
+              </div>
+              <AnimatePresence>
+                {error && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-100 rounded-xl text-red-500 text-[11px] font-bold">
+                  <AlertCircle size={12} /> {error}</motion.p>}
+              </AnimatePresence>
+              <input type="email" placeholder="name@company.com" value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSendEmailOtp()}
+                className={inp} autoFocus />
+              <button onClick={handleSendEmailOtp} disabled={isLoading || !email}
+                className="w-full py-3.5 rounded-xl font-black text-sm bg-gray-900 text-white hover:bg-gray-700 disabled:opacity-40 transition-all active:scale-[0.97] flex items-center justify-center gap-2">
+                {isLoading ? <><Loader2 size={14} className="animate-spin" /> Sending...</> : <><Mail size={15} /> Send OTP</>}
+              </button>
+            </motion.div>
+          )}
+
+          {/* ══ EMAIL OTP VERIFY ══ */}
+          {authStep === "email_otp_verify" && (
+            <motion.div key="email_otp_verify" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-4">
+              <div>
+                <button onClick={() => { setAuthStep("email_otp_email"); setOtp(["","","","","",""]); setError(""); }}
+                  className="text-[11px] font-bold text-gray-400 mb-3 flex items-center gap-1 hover:text-orange-500 transition-colors">← Back</button>
+                <h2 className="text-2xl font-black text-gray-900">Enter OTP</h2>
+                <p className="text-xs text-gray-400 mt-1">OTP sent to <span className="font-bold text-gray-700">{email}</span></p>
+              </div>
+              <AnimatePresence>
+                {error && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  className="flex items-center gap-2 px-3 py-2.5 bg-red-50 border border-red-100 rounded-xl text-red-500 text-[11px] font-bold">
+                  <AlertCircle size={12} /> {error}</motion.p>}
+                {success && !error && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                  className="flex items-center gap-2 px-3 py-2.5 bg-green-50 border border-green-100 rounded-xl text-green-600 text-[11px] font-bold">
+                  <CheckCircle size={12} /> {success}</motion.p>}
+              </AnimatePresence>
+              <OtpGrid />
+              {isLoading && (
+                <div className="flex items-center justify-center gap-2 text-orange-500 text-xs font-bold">
+                  <Loader2 size={12} className="animate-spin" /> Verifying...
+                </div>
+              )}
+              <button onClick={handleSendEmailOtp} disabled={isLoading}
+                className="w-full py-2.5 rounded-xl border border-gray-200 text-xs font-bold text-gray-500 hover:bg-gray-50 transition-all">
+                Resend OTP
+              </button>
+            </motion.div>
+          )}
+
+        </AnimatePresence>
+      </motion.div>
+    </div>
+  );
+
+  // ── BUSINESS FORM ─────────────────────────────────────────────────────────
+  return (
+    <div className="min-h-screen bg-[#F8FAFC] pb-16">
+      <div className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-gray-100 px-4 py-3 flex justify-between items-center">
+        <div>
+          <h2 className="font-black text-gray-900 text-sm">Business Setup</h2>
+          {email && <p className="text-[10px] text-gray-400">{email}</p>}
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="w-20 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+            <motion.div className="h-full bg-orange-500 rounded-full" initial={{ width: 0 }} animate={{ width: `${progress}%` }} transition={{ duration: 0.4 }} />
+          </div>
+          <span className="text-orange-600 font-black text-sm">{progress}%</span>
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto px-4 pt-5">
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+          className={`bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden ${completed ? "opacity-20 blur-md pointer-events-none" : ""}`}>
+
+          <div className="bg-gray-900 px-6 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 bg-orange-500 rounded-lg flex items-center justify-center">
+                <Sparkles size={14} className="text-white" />
+              </div>
+              <p className="text-white font-black text-sm">Build Your Profile</p>
             </div>
-            
-            <div className="space-y-4 relative z-10">
-              <div className="flex items-center gap-3 text-sm text-gray-300">
-                <Zap size={16} className="text-orange-500" /> Instant OTP Login
-              </div>
-              <div className="flex items-center gap-3 text-sm text-gray-300">
-                <Cloud size={16} className="text-orange-500" /> Automated Sync
-              </div>
-            </div>
+            <span className="text-orange-400 font-black text-sm">{progress}%</span>
           </div>
 
-          {/* Right Form Panel */}
-          <div className="p-6 md:p-12 lg:p-16 flex flex-col justify-center">
-            <div className="lg:hidden w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mb-6 mx-auto">
-                <ShieldCheck size={20} className="text-white" strokeWidth={1.5} />
+          <div className="p-5 space-y-4">
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><Building2 size={10} /> Business Name</label>
+              <input className={inp} value={form.business_name} onChange={(e) => updateForm("business_name", e.target.value)} placeholder="Acme Inc." />
+            </div>
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><ShieldCheck size={10} /> Contact Person Name</label>
+              <input className={inp} value={form.name} onChange={(e) => updateForm("name", e.target.value)} placeholder="Your full name" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><Phone size={10} /> Phone</label>
+                <input className={inp} value={form.phone} onChange={(e) => updateForm("phone", e.target.value)} placeholder="+91 98765..." />
+              </div>
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><MessageCircle size={10} /> WhatsApp</label>
+                <input className={inp} value={form.whatsapp} onChange={(e) => updateForm("whatsapp", e.target.value)} placeholder="+91 98765..." />
+              </div>
+            </div>
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><Sparkles size={10} /> Services</label>
+              <textarea className={`${inp} h-24 resize-none`} value={form.services} onChange={(e) => updateForm("services", e.target.value)} placeholder="Describe your services..." />
+            </div>
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><Package size={10} /> Products</label>
+              <textarea className={`${inp} h-24 resize-none`} value={form.products} onChange={(e) => updateForm("products", e.target.value)} placeholder="List your products..." />
+            </div>
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><ImageIcon size={10} /> Logo URL</label>
+              <input className={inp} value={form.logo_url} onChange={(e) => updateForm("logo_url", e.target.value)} placeholder="https://your-logo.com/logo.png" />
+            </div>
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><MapPin size={10} /> Address</label>
+              <input className={inp} value={form.address} onChange={(e) => updateForm("address", e.target.value)} placeholder="123 Street, City..." />
+            </div>
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><Globe size={10} /> Reference Website</label>
+              <input className={inp} value={form.reference_websites} onChange={(e) => updateForm("reference_websites", e.target.value)} placeholder="https://example.com" />
+            </div>
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-1.5 flex items-center gap-1"><Link2 size={10} /> Media / Images Link</label>
+              <input className={inp} value={form.media_links} onChange={(e) => updateForm("media_links", e.target.value)} placeholder="Google Drive / Dropbox link" />
             </div>
 
-            <div className="text-center lg:text-left mb-8">
-              <h3 className="text-2xl md:text-3xl font-black text-gray-900 leading-none">
-                {!showOtpInput ? "Welcome" : "Verify It's You"}
-              </h3>
-              <p className="text-gray-400 text-xs md:text-sm mt-3">
-                {!showOtpInput ? "Enter your email to get started" : `Check your inbox at ${email}`}
-              </p>
-            </div>
+            <button onClick={() => saveProfile(true)} disabled={saving}
+              className="w-full py-4 mt-2 rounded-2xl font-black text-sm uppercase tracking-widest bg-gray-900 text-white hover:bg-orange-500 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+              {saving ? <><Loader2 size={15} className="animate-spin" /> Saving...</> : "✓ Finish & Save Profile"}
+            </button>
 
-            <AnimatePresence mode="wait">
-              {error && (
-                <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
-                  className="mb-6 p-3 bg-red-50 text-red-600 rounded-xl flex items-center gap-2 text-[11px] font-bold border border-red-100">
-                  <AlertCircle size={14} /> {error}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {!showOtpInput ? (
-              <div className="space-y-4">
-                <input type="email" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} className={`${inputClass} !bg-white`} />
-                <button onClick={handleSendOtp} disabled={isLoading || !email} className="w-full py-4 rounded-xl md:rounded-2xl font-black text-xs md:text-sm uppercase tracking-widest bg-gray-900 text-white hover:bg-orange-600 transition-all active:scale-[0.97]">
-                  {isLoading ? "Sending..." : "Get Started"}
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                <div className="flex justify-between gap-2">
-                  {otp.map((digit, i) => (
-                    <input key={i} id={`otp-${i}`} type="text" maxLength={1} value={digit}
-                      onChange={(e) => handleOtpChange(i, e.target.value.replace(/\D/g, ""))}
-                      onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                      className="w-full aspect-square text-center bg-white border-2 border-gray-100 rounded-xl text-lg font-black focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all outline-none" />
-                  ))}
-                </div>
-                <div className="space-y-4">
-                  <button onClick={handleVerifyOtp} disabled={isLoading || otp.join("").length !== 6} className="w-full py-4 rounded-xl md:rounded-2xl font-black text-xs md:text-sm uppercase tracking-widest bg-orange-500 text-white shadow-xl shadow-orange-100 transition-all active:scale-[0.97]">
-                    {isLoading ? "Verifying..." : "Verify & Continue"}
-                  </button>
-                  <button onClick={() => setShowOtpInput(false)} className="w-full text-center text-[10px] font-bold text-gray-400 uppercase tracking-widest">
-                    Change Email
-                  </button>
-                </div>
-              </div>
-            )}
+            {lastSaved && <p className="text-[10px] text-gray-400 text-center">✓ Auto-saved at {lastSaved.toLocaleTimeString()}</p>}
           </div>
         </motion.div>
-      </div>
-    );
-  }
-
-  // --- MAIN FORM VIEW ---
-  return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-10">
-      <div className="lg:hidden sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-gray-100 p-4 flex justify-between items-center">
-        <h2 className="font-bold text-gray-900">Business Setup</h2>
-        <div className="flex items-center gap-2">
-          <span className="text-orange-600 font-bold text-sm">{progress}%</span>
-          <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-            <div className="h-full bg-orange-500 transition-all duration-500" style={{ width: `${progress}%` }} />
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 pt-4 md:pt-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Form Side */}
-          <div className={`lg:col-span-7 bg-white rounded-3xl p-5 md:p-10 shadow-sm border border-gray-100 ${completed ? "opacity-20 blur-md pointer-events-none" : ""}`}>
-            <div className="hidden lg:flex justify-between items-center mb-10">
-              <h1 className="text-3xl font-black text-gray-900">Build Your Profile</h1>
-              <div className="flex items-center gap-4 bg-gray-50 px-5 py-2 rounded-2xl border border-gray-100">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-widest">Progress</span>
-                <span className="text-orange-600 font-black text-xl">{progress}%</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="md:col-span-2">
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 ml-1 block">Legal Business Name</label>
-                <div className="relative"><Building2 className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} strokeWidth={1.5} /><input className={`${inputClass} pl-11`} value={form.business_name} onChange={(e) => updateForm("business_name", e.target.value)} placeholder="Acme Inc." /></div>
-              </div>
-
-              <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 ml-1 block">Contact Number</label>
-                <div className="relative"><Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} strokeWidth={1.5} /><input className={`${inputClass} pl-11`} value={form.phone} onChange={(e) => updateForm("phone", e.target.value)} placeholder="+1 234..." /></div>
-              </div>
-              <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 ml-1 block">WhatsApp Business</label>
-                <div className="relative"><MessageCircle className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} strokeWidth={1.5} /><input className={`${inputClass} pl-11`} value={form.whatsapp} onChange={(e) => updateForm("whatsapp", e.target.value)} placeholder="+1 234..." /></div>
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 ml-1 block">Service Offerings</label>
-                <textarea className={`${inputClass} h-32 resize-none`} value={form.services} onChange={(e) => updateForm("services", e.target.value)} placeholder="What services do you provide?" />
-              </div>
-
-              <div className="md:col-span-2">
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 ml-1 block">Physical Address</label>
-                <div className="relative"><MapPin className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} strokeWidth={1.5} /><input className={`${inputClass} pl-11`} value={form.address} onChange={(e) => updateForm("address", e.target.value)} placeholder="123 Street, City..." /></div>
-              </div>
-
-              <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 ml-1 block">Reference Web URL</label>
-                <div className="relative"><Link2 className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} strokeWidth={1.5} /><input className={`${inputClass} pl-11`} value={form.reference_websites} onChange={(e) => updateForm("reference_websites", e.target.value)} placeholder="https://..." /></div>
-              </div>
-              <div>
-                <label className="text-[10px] font-bold text-gray-400 uppercase mb-1.5 ml-1 block">Images Link (Cloud)</label>
-                <div className="relative"><ImageIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300" size={16} strokeWidth={1.5} /><input className={`${inputClass} pl-11`} value={form.media_links} onChange={(e) => updateForm("media_links", e.target.value)} placeholder="Drive/Dropbox link" /></div>
-              </div>
-            </div>
-
-            <button onClick={() => saveProfile(true)} disabled={saving} className="w-full py-5 mt-10 rounded-2xl font-black text-sm uppercase tracking-widest bg-gray-900 text-white hover:bg-orange-500 shadow-xl transition-all active:scale-[0.98]">
-              {saving ? "Processing..." : "Finish & Save Profile"}
-            </button>
-            {lastSaved && <p className="text-[10px] text-gray-400 mt-4 text-center">Last synced: {lastSaved.toLocaleTimeString()}</p>}
-          </div>
-
-          {/* Desktop Preview Side */}
-          <div className="lg:col-span-5 hidden lg:block">
-            <div className="sticky top-10 space-y-4">
-              <div className="bg-white rounded-[2.5rem] p-8 shadow-sm border border-gray-100">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center text-orange-600">
-                    <Sparkles size={20} />
-                  </div>
-                  <h3 className="font-bold text-gray-900">Live Preview</h3>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="p-4 bg-slate-50 rounded-2xl flex items-center gap-4">
-                    <div className="w-12 h-12 bg-white rounded-xl shadow-sm flex items-center justify-center text-xl font-black text-gray-300">
-                      {form.business_name?.[0]?.toUpperCase() || "B"}
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-900 text-sm">{form.business_name || "Business Name"}</p>
-                      <p className="text-[10px] text-gray-400 font-bold uppercase">{email}</p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="p-3 border border-gray-100 rounded-xl">
-                      <p className="text-[9px] font-bold text-gray-400 mb-1 uppercase">Call</p>
-                      <p className="text-xs font-bold text-gray-700 truncate">{form.phone || "---"}</p>
-                    </div>
-                    <div className="p-3 border border-gray-100 rounded-xl">
-                      <p className="text-[9px] font-bold text-gray-400 mb-1 uppercase">WhatsApp</p>
-                      <p className="text-xs font-bold text-green-600 truncate">{form.whatsapp || "---"}</p>
-                    </div>
-                  </div>
-
-                  <div className="p-4 border border-dashed border-gray-200 rounded-2xl space-y-3">
-                    <div>
-                      <p className="text-[9px] font-bold text-gray-400 uppercase">Services</p>
-                      <p className="text-xs text-gray-600 mt-1 line-clamp-2">{form.services || "Describe your services..."}</p>
-                    </div>
-                    <div className="pt-3 border-t border-gray-100">
-                      <p className="text-[9px] font-bold text-gray-400 uppercase">Location</p>
-                      <p className="text-xs text-gray-600 mt-1">{form.address || "Add business address..."}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
 
       <AnimatePresence>
         {completed && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 bg-white/95 flex items-center justify-center z-[100] backdrop-blur-xl p-6 text-center">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            className="fixed inset-0 bg-white/95 flex items-center justify-center z-[100] backdrop-blur-xl text-center p-6">
             <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }}>
-              <CheckCircle className="text-green-500 mx-auto mb-4" size={64} />
+              <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="text-green-500" size={48} />
+              </div>
               <h2 className="text-3xl font-black text-gray-900">All Set!</h2>
-              <p className="text-gray-500 mt-2">Your profile has been saved.</p>
+              <p className="text-gray-500 mt-2">Your business profile has been saved.</p>
             </motion.div>
           </motion.div>
         )}
