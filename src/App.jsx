@@ -14,9 +14,9 @@ import Footer from "./Components/Footer";
 import HowWeWork from "./Components/HowWeWork";
 import ProcessSection from "./Components/ProcessSection";
 import TechRadar from "./Components/TechRader";
+
 import Login from "./Components/Login.jsx";
 import Verify from "./Pages/Verify.jsx";
-// Legal pages
 import Terms from "./Pages/Terms";
 import Privacy from "./Pages/Privacy";
 import Refund from "./Pages/Refund";
@@ -25,6 +25,7 @@ import Profile from "./Pages/Profile";
 import Dashboard from "./Pages/Dashboard";
 import Onboarding from "./Components/Onboarding.jsx";
 
+// import AdminPanel from "./Components/AdminPanel";
 
 function Home() {
   return (
@@ -32,7 +33,6 @@ function Home() {
       <Header />
       <main>
         <Hero />
-          
         <Services />
         <PortfolioCard />
         <Info />
@@ -40,7 +40,6 @@ function Home() {
         <ProcessSection />
         <Features />
         <Cards />
-        
         <Aboutus />
         <HowWeWork />
         <TechRadar />
@@ -53,18 +52,17 @@ function Home() {
 
 export default function App() {
   return (
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/refund" element={<Refund />} />
-<Route path="/login" element={<Login />} />
- <Route path="/profile" element={<Profile />} />
- <Route path="/verify" element={<Verify />} />
-<Route path="/dashboard" element={<Dashboard />} />  
-<Route path="/onboarding" element={<Onboarding/>} />
- 
-      </Routes>
-  
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/terms" element={<Terms />} />
+      <Route path="/privacy" element={<Privacy />} />
+      <Route path="/refund" element={<Refund />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/verify" element={<Verify />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/onboarding" element={<Onboarding />} />
+      {/* <Route path="/admin" element={<AdminPanel />} /> */}
+    </Routes>
   );
 }

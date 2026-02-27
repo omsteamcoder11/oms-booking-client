@@ -181,8 +181,9 @@ export default function Header() {
   const [user, setUser] = useState(null);
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
-
+  const [isLoginView, setIsLoginView] = useState(false);
   // ✅ Country code state
+
   const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]); // default India
   const [phoneNumber, setPhoneNumber] = useState("");
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
@@ -320,31 +321,33 @@ export default function Header() {
   };
 
   const handleVerifyOTP = async (e) => {
-    e.preventDefault();
-    setIsProcessing(true);
-    setError(null);
-    try {
-      const res = await fetch(`${API_URL}/api/auth/verify-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: formData.email, otp }),
-      });
-      const data = await res.json();
-      if (res.ok && data.login) {
-        localStorage.setItem("authToken", data.token);
-        localStorage.setItem("loggedUser", JSON.stringify(data.user));
-        setUser(data.user);
-        setIsOpen(false);
-        window.location.href = "/";
-      } else {
-        setError(data.error || "Invalid OTP code.");
-      }
-    } catch {
-      setError("Verification failed.");
-    } finally {
-      setIsProcessing(false);
+  e.preventDefault();
+  setIsProcessing(true);
+  setError(null);
+  try {
+    const res = await fetch(`${API_URL}/api/auth/verify-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: formData.email, otp }),
+    });
+    const data = await res.json();
+    if (res.ok && data.login) {
+      localStorage.setItem("authToken", data.token);
+      localStorage.setItem("loggedUser", JSON.stringify(data.user));
+      setUser(data.user);
+      setIsOpen(false);
+      
+      // ✅ This sends them to your onboarding page automatically
+      window.location.href = "/onboarding"; 
+    } else {
+      setError(data.error || "Invalid OTP code.");
     }
-  };
+  } catch {
+    setError("Verification failed.");
+  } finally {
+    setIsProcessing(false);
+  }
+};
 
   const handleBookNow = async (e) => {
     e.preventDefault();
