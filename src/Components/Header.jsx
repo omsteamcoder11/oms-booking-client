@@ -295,30 +295,35 @@ export default function Header() {
       return null;
     }
   };
-
-  const handleSwitchToLogin = async (e) => {
-    if (e) e.preventDefault();
-    if (!formData.email) return setError("Please enter your email first.");
-    setIsProcessing(true);
-    setError(null);
-    try {
-      const res = await fetch(`${API_URL}/api/auth/send-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: formData.email }),
-      });
-      if (res.ok) {
-        setShowOtpScreen(true);
-      } else {
-        const data = await res.json();
-        setError(data.error || "Could not send OTP.");
-      }
-    } catch {
-      setError("Server connection failed.");
-    } finally {
-      setIsProcessing(false);
+const handleSwitchToLogin = async (e) => {
+  if (e) e.preventDefault();
+  // ✅ If no email entered, just show OTP screen with email input
+  if (!formData.email) {
+    setIsLoginView(true);
+    setShowOtpScreen(false);
+    return;
+  }
+  setIsProcessing(true);
+  setError(null);
+  try {
+    const res = await fetch(`${API_URL}/api/auth/send-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: formData.email }),
+    });
+    if (res.ok) {
+      setShowOtpScreen(true);
+      setIsLoginView(false);
+    } else {
+      const data = await res.json();
+      setError(data.error || "Could not send OTP.");
     }
-  };
+  } catch {
+    setError("Server connection failed.");
+  } finally {
+    setIsProcessing(false);
+  }
+};
 
   const handleVerifyOTP = async (e) => {
   e.preventDefault();
@@ -338,7 +343,7 @@ export default function Header() {
       setIsOpen(false);
       
       // ✅ This sends them to your onboarding page automatically
-      window.location.href = "/onboarding"; 
+ window.location.href = `/onboarding?email=${encodeURIComponent(formData.email)}`;
     } else {
       setError(data.error || "Invalid OTP code.");
     }
@@ -506,6 +511,45 @@ export default function Header() {
                       Check your email <span className="text-orange-600 font-bold">{formData.email}</span> to login.
                     </p>
                   </div>
+                 ) : isLoginView ? (
+  <div className="space-y-4">
+    {error && (
+      <p className="text-red-600 text-[9px] font-bold text-center uppercase bg-red-50 py-2 rounded-lg border border-red-100">{error}</p>
+    )}
+    <p className="text-slate-500 text-[11px] font-bold uppercase text-center">Enter your registered email</p>
+    <input
+      type="email"
+      value={formData.email}
+      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+      className="vivid-input text-slate-900"
+      placeholder="your@email.com"
+    />
+    <button
+      onClick={async () => {
+        if (!formData.email) return setError("Please enter your email.");
+        setIsProcessing(true);
+        setError(null);
+        try {
+          const res = await fetch(`${API_URL}/api/auth/send-otp`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email: formData.email }),
+          });
+          if (res.ok) { setShowOtpScreen(true); setIsLoginView(false); }
+          else { const d = await res.json(); setError(d.error || "Could not send OTP."); }
+        } catch { setError("Server connection failed."); }
+        finally { setIsProcessing(false); }
+      }}
+      className="w-full py-4 bg-orange-600 hover:bg-orange-700 text-white font-black uppercase text-[11px] rounded-xl"
+    >
+      {isProcessing ? <Loader2 className="animate-spin mx-auto" size={18} /> : "Send OTP"}
+    </button>
+    <button onClick={() => { setIsLoginView(false); setError(null); }}
+      className="w-full text-slate-400 text-[10px] font-bold uppercase tracking-widest hover:underline">
+      ← Back
+    </button>
+  </div>
+
                 ) : showOtpScreen ? (
                   <form onSubmit={handleVerifyOTP} className="space-y-6 text-center">
                     <MailCheck className="text-orange-600 mx-auto" size={32} />

@@ -11,31 +11,23 @@ import {
 
 // ── CONFIG ────────────────────────────────────────────────────
 const API_BASE = "http://localhost:3000/api/onboarding";
+const API_URL  = "http://localhost:3000";
 
-// ── PACKAGES ──────────────────────────────────────────────────
-const PACKAGES = [
-  {
-    id: 1, name: "Startup Pack", tagline: "Launch fast, look sharp",
-    price: 3000, original_price: 6000, category: "Static", badge: null,
-    color: "#38bdf8", dark: "#0c4a6e",
-    icon: <Rocket size={22} />,
-    features: ["Single Page Portfolio", "Mobile Responsive", "Google Maps Setup", "7-Day Delivery"],
-  },
-  {
-    id: 2, name: "Growth Pro", tagline: "Scale your presence",
-    price: 6000, original_price: 12000, category: "Dynamic", badge: "MOST POPULAR",
-    color: "#f97316", dark: "#431407",
-    icon: <Flame size={22} />,
-    features: ["Multi-Page Business Site", "WhatsApp Integration", "SEO Optimization", "Domain & Mail Setup"],
-  },
-  {
-    id: 3, name: "Elite Digital", tagline: "Dominate your market",
-    price: 12000, original_price: 20000, category: "Dynamic", badge: "BEST VALUE",
-    color: "#a78bfa", dark: "#2e1065",
-    icon: <Trophy size={22} />,
-    features: ["Dynamic Web App", "Custom Admin Panel", "Premium Performance", "Priority Support"],
-  },
-];
+// ── ICON / COLOR MAPS for DB packages ────────────────────────
+const iconMap  = {
+  "Startup Pack":  <Rocket size={22} />,
+  "Growth Pro":    <Flame  size={22} />,
+  "Elite Digital": <Trophy size={22} />,
+};
+const colorMap = {
+  "Startup Pack":  "#38bdf8",
+  "Growth Pro":    "#f97316",
+  "Elite Digital": "#a78bfa",
+};
+const badgeMap = {
+  "Growth Pro":    "MOST POPULAR",
+  "Elite Digital": "BEST VALUE",
+};
 
 function getSessionId() {
   let sid = sessionStorage.getItem("oms_sid");
@@ -56,9 +48,14 @@ export default function Onboarding() {
     business_name: "", address: "", whatsapp: "", email: emailFromUrl,
     logo_url: "", reference_sites: "", products_services: "",
   });
+
+  // ✅ Packages loaded from DB (not hardcoded)
+  const [packages, setPackages] = useState([]);
+  const [packagesLoading, setPackagesLoading] = useState(true);
+
   const [activePlan, setActivePlan] = useState(null);
   const [hoveredPlan, setHoveredPlan] = useState(null);
-  const [saveStatus, setSaveStatus] = useState("idle"); // idle | saving | saved
+  const [saveStatus, setSaveStatus] = useState("idle");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -67,18 +64,50 @@ export default function Onboarding() {
   const debounceRef = useRef(null);
   const sessionId = useRef(getSessionId());
 
+  // ── Redirect if no email ──
   useEffect(() => {
     if (!emailFromUrl) navigate("/login");
   }, [emailFromUrl, navigate]);
 
+  // ✅ Fetch packages from DB on load
+  useEffect(() => {
+    fetch(`${API_URL}/api/products`)
+      .then(res => res.json())
+      .then(data => {
+        const formatted = data.map(p => ({
+          id: p.id,
+          name: p.name,
+          tagline: p.description || "",
+          price: Number(p.price),
+          original_price: Number(p.original_price),
+          category: p.category,
+          badge: badgeMap[p.name] || null,
+          color: colorMap[p.name] || "#f97316",
+          dark: "#0c4a6e",
+          icon: iconMap[p.name] || <Rocket size={22} />,
+          features: Array.isArray(p.features)
+            ? p.features
+            : (p.features || "").split(",").map(f => f.trim()).filter(Boolean),
+        }));
+        // Sort by price ascending
+        formatted.sort((a, b) => a.price - b.price);
+        setPackages(formatted);
+      })
+      .catch(() => {})
+      .finally(() => setPackagesLoading(false));
+  }, []);
+
+  // ── Auto Save ──
   const autoSave = useCallback(async (profileData, planData) => {
+    if (!emailFromUrl) return;
     setSaveStatus("saving");
     try {
       const res = await fetch(`${API_BASE}/save`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           session_id: sessionId.current, email: emailFromUrl, ...profileData,
-          selected_plan: planData?.name || null, plan_price: planData?.price || null,
+          selected_plan: planData?.name || null,
+          plan_price: planData?.price || null,
           plan_category: planData?.category || null,
         }),
       });
@@ -86,18 +115,19 @@ export default function Onboarding() {
         setSaveStatus("saved");
         setTimeout(() => setSaveStatus("idle"), 2500);
       } else {
-        setSaveStatus("idle"); // ← silent fail, no error shown
+        setSaveStatus("idle");
       }
     } catch {
-      setSaveStatus("idle"); // ← silent fail, no error shown
+      setSaveStatus("idle");
     }
   }, [emailFromUrl]);
 
+  // ── Update Profile (saves every keystroke after 500ms) ──
   const updateProfile = (key, value) => {
     const updated = { ...profile, [key]: value };
     setProfile(updated);
     clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => autoSave(updated, activePlan), 800);
+    debounceRef.current = setTimeout(() => autoSave(updated, activePlan), 500);
   };
 
   const handleSelectPlan = (plan) => {
@@ -111,28 +141,7 @@ export default function Onboarding() {
     setTimeout(() => packagesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 100);
   };
 
-
-const syncToAdmin = async (fieldName, fieldValue) => {
-  // Use the email from the URL or profile to identify the user
-  const userEmail = emailFromUrl || profile.email;
-  if (!userEmail || !fieldValue) return;
-
-  try {
-    await fetch(`${import.meta.env.VITE_API_URL}/api/onboarding/sync`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: userEmail,
-        field: fieldName,
-        value: fieldValue
-      }),
-    });
-    console.log(`Synced ${fieldName} successfully`);
-  } catch (err) {
-    console.error("Admin sync failed", err);
-  }
-};
-  // ── SUBMIT ────────────────────────────────────────────────────
+  // ── Submit ──
   const handleSubmit = async () => {
     if (!profile.business_name) {
       setSubmitError("Please enter your business name.");
@@ -155,7 +164,7 @@ const syncToAdmin = async (fieldName, fieldValue) => {
           plan_category: activePlan.category, submitted: true,
         }),
       });
-    } catch { /* works even if backend offline */ }
+    } catch { }
     setSubmitting(false);
     setSubmitted(true);
   };
@@ -166,25 +175,6 @@ const syncToAdmin = async (fieldName, fieldValue) => {
 
   // ── THANK YOU SCREEN ──────────────────────────────────────────
   if (submitted) {
-    const syncData = async (columnName, content) => {
-  const user = JSON.parse(localStorage.getItem("loggedUser"));
-  if (!user?.email) return;
-
-  try {
-    await fetch(`${import.meta.env.VITE_API_URL}/api/onboarding/sync`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: user.email,
-        field: columnName,
-        value: content
-      }),
-    });
-  } catch (err) {
-    console.error("Sync failed");
-  }
-};
-
     return (
       <div style={{ minHeight: "100vh", background: "#060b14", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
         <style>{`
@@ -200,7 +190,6 @@ const syncToAdmin = async (fieldName, fieldValue) => {
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}
           style={{ textAlign: "center", maxWidth: 560, position: "relative", zIndex: 10, color: "#e2e8f0" }}>
 
-          {/* Success Icon */}
           <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: "spring", stiffness: 180 }}
             style={{ width: 96, height: 96, borderRadius: "50%", background: "rgba(34,197,94,0.1)", border: "2px solid rgba(34,197,94,0.3)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 28px" }}>
             <CheckCircle2 size={48} style={{ color: "#22c55e" }} />
@@ -225,7 +214,6 @@ const syncToAdmin = async (fieldName, fieldValue) => {
             </p>
           </motion.div>
 
-          {/* Plan Summary */}
           {activePlan && (
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}
               style={{ background: "rgba(255,255,255,0.03)", border: `1px solid ${activePlan.color}40`, borderRadius: 24, padding: "20px 28px", marginBottom: 28, textAlign: "left" }}>
@@ -267,13 +255,13 @@ const syncToAdmin = async (fieldName, fieldValue) => {
         @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
       `}</style>
 
-      {/* Background mesh */}
+      {/* Background */}
       <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0, overflow: "hidden" }}>
         <div style={{ position: "absolute", top: "-20%", left: "-10%", width: "60vw", height: "60vw", borderRadius: "50%", background: "radial-gradient(circle, rgba(249,115,22,0.07) 0%, transparent 65%)" }} />
         <div style={{ position: "absolute", bottom: "-20%", right: "-10%", width: "50vw", height: "50vw", borderRadius: "50%", background: "radial-gradient(circle, rgba(139,92,246,0.06) 0%, transparent 65%)" }} />
       </div>
 
-      {/* Save Toast — only shows on success, NO error toast */}
+      {/* Save Toast */}
       <AnimatePresence>
         {saveStatus === "saved" && (
           <motion.div initial={{ opacity: 0, y: -20, x: "-50%" }} animate={{ opacity: 1, y: 0, x: "-50%" }} exit={{ opacity: 0, y: -20, x: "-50%" }}
@@ -339,7 +327,38 @@ const syncToAdmin = async (fieldName, fieldValue) => {
               <GInput label="WhatsApp / Call" icon={<Phone />} value={profile.whatsapp} onChange={v => updateProfile("whatsapp", v)} />
               <GInput label="Full Address" icon={<MapPin />} value={profile.address} onChange={v => updateProfile("address", v)} />
               <GInput label="Reference Website" icon={<Globe />} value={profile.reference_sites} onChange={v => updateProfile("reference_sites", v)} />
-              <GInput label="Logo / Image URL" icon={<Image />} value={profile.logo_url} onChange={v => updateProfile("logo_url", v)} />
+
+              {/* ── Logo Upload ── */}
+              <div>
+                <label style={{ display: "block", fontSize: 9, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.2em", marginBottom: 8 }}>Logo / Image</label>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14, padding: "12px 16px" }}>
+                    <span style={{ color: "#f97316", flexShrink: 0, display: "flex" }}><Image size={16} /></span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ background: "transparent", flex: 1, color: "#fff", fontWeight: 500, fontSize: 13, outline: "none", border: "none", cursor: "pointer" }}
+                      onChange={e => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => updateProfile("logo_url", reader.result);
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </div>
+                  {profile.logo_url && profile.logo_url.startsWith("data:") && (
+                    <img src={profile.logo_url} alt="preview" style={{ width: 60, height: 60, borderRadius: 12, objectFit: "cover", border: "2px solid rgba(249,115,22,0.4)" }} />
+                  )}
+                  <input
+                    placeholder="Or paste image URL..."
+                    value={profile.logo_url.startsWith("data:") ? "" : profile.logo_url}
+                    onChange={e => updateProfile("logo_url", e.target.value)}
+                    style={{ background: "rgba(0,0,0,0.3)", border: "1px solid rgba(255,255,255,0.06)", borderRadius: 14, padding: "12px 16px", color: "#fff", fontSize: 13, outline: "none" }}
+                  />
+                </div>
+              </div>
+
               <div>
                 <label style={{ display: "block", fontSize: 9, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.2em", marginBottom: 8 }}>
                   Products &amp; Services
@@ -431,7 +450,7 @@ const syncToAdmin = async (fieldName, fieldValue) => {
               </div>
             </div>
 
-            {/* Selected Plan Detail / CTA */}
+            {/* Selected Plan Detail */}
             <AnimatePresence>
               {activePlan ? (
                 <motion.div key="plan" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}
@@ -480,7 +499,7 @@ const syncToAdmin = async (fieldName, fieldValue) => {
               )}
             </AnimatePresence>
 
-            {/* ── ERROR MESSAGE ── */}
+            {/* Error */}
             <AnimatePresence>
               {submitError && (
                 <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
@@ -490,7 +509,7 @@ const syncToAdmin = async (fieldName, fieldValue) => {
               )}
             </AnimatePresence>
 
-            {/* ── SUBMIT BUTTON ── */}
+            {/* Submit Button */}
             <motion.button whileTap={{ scale: 0.97 }} onClick={handleSubmit} disabled={submitting}
               style={{ width: "100%", padding: "18px 24px", borderRadius: 18, fontWeight: 800, fontSize: 15, textTransform: "uppercase", letterSpacing: "0.15em", background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", boxShadow: "0 16px 48px rgba(34,197,94,0.3)", border: "none", cursor: submitting ? "not-allowed" : "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 62, opacity: submitting ? 0.75 : 1, fontFamily: "'Syne',sans-serif" }}>
               {submitting
@@ -524,9 +543,14 @@ const syncToAdmin = async (fieldName, fieldValue) => {
             </p>
           </motion.div>
 
-          {/* Cards */}
+          {/* ✅ Package Cards — loaded from DB */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 24, alignItems: "stretch" }}>
-            {PACKAGES.map((plan, i) => {
+            {packagesLoading ? (
+              <div style={{ gridColumn: "1/-1", textAlign: "center", padding: 60, color: "#64748b" }}>
+                <Loader2 size={32} style={{ animation: "spin 1s linear infinite", margin: "0 auto 12px", display: "block" }} />
+                <p style={{ fontSize: 13 }}>Loading packages...</p>
+              </div>
+            ) : packages.map((plan, i) => {
               const isSel = activePlan?.id === plan.id;
               const isHov = hoveredPlan === plan.id;
               const disc = Math.round((1 - plan.price / plan.original_price) * 100);
@@ -635,7 +659,7 @@ const syncToAdmin = async (fieldName, fieldValue) => {
             ))}
           </motion.div>
 
-          {/* ── BOTTOM SUBMIT BUTTON ── */}
+          {/* Bottom Submit */}
           <div style={{ marginTop: 56, textAlign: "center" }}>
             <motion.button whileTap={{ scale: 0.97 }} onClick={handleSubmit} disabled={submitting}
               style={{ padding: "18px 56px", borderRadius: 18, fontWeight: 800, fontSize: 15, textTransform: "uppercase", letterSpacing: "0.15em", background: "linear-gradient(135deg,#22c55e,#16a34a)", color: "#fff", boxShadow: "0 16px 48px rgba(34,197,94,0.3)", border: "none", cursor: submitting ? "not-allowed" : "pointer", display: "inline-flex", alignItems: "center", gap: 10, opacity: submitting ? 0.75 : 1, fontFamily: "'Syne',sans-serif" }}>
