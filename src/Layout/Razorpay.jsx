@@ -12,9 +12,7 @@ const loadRazorpay = () => {
 
 export default function RazorpayTest() {
   const payNow = async () => {
-    console.log("Frontend key:", import.meta.env.VITE_RAZORPAY_KEY);
-
-    const loaded = await loadRazorpay();
+console.log("Frontend key:", import.meta.env.VITE_RAZORPAY_KEY_ID);    const loaded = await loadRazorpay();
     if (!loaded) {
       alert("Razorpay script failed");
       return;
@@ -28,8 +26,8 @@ export default function RazorpayTest() {
     console.log("Order:", order);
 
     const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY,
-      amount: order.amount,
+key: import.meta.env.VITE_RAZORPAY_KEY_ID,      
+amount: order.amount,
       currency: "INR",
       name: "OMS Test",
       description: "Test Payment",

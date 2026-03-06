@@ -24,6 +24,9 @@ import RazorpayTest from "./Pages/RazorpayTest";
 import Profile from "./Pages/Profile";
 import Dashboard from "./Pages/Dashboard";
 import Onboarding from "./Components/Onboarding.jsx";
+import WebsiteSection from "./Components/website";
+// import Firstsection from "./Components/Firstsection";
+import PricingSection from './Components/PricingSection';
 
 // import AdminPanel from "./Components/AdminPanel";
 
@@ -31,17 +34,22 @@ function Home() {
   return (
     <>
       <Header />
-      <main>
+      <main className="pt-[80px]">
+        {/* <Firstsection /> */}
         <Hero />
+        <ProcessSection />
+        <PricingSection />
         <Services />
+        {/* <WebsiteSection /> */}
         <PortfolioCard />
         <Info />
         <Review />
-        <ProcessSection />
         <Features />
         <Cards />
         <Aboutus />
         <HowWeWork />
+                <WebsiteSection />
+
         <TechRadar />
         <RazorpayTest />
       </main>
