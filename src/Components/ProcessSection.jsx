@@ -3,7 +3,9 @@
 import React, { useRef, useState, useEffect } from "react";
 import { Check, User, Phone, ShieldCheck, Briefcase, Zap, Loader2, CheckCircle2 } from "lucide-react";
 
-const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").replace(/\/$/, "");
+const API_URL = import.meta.env.VITE_API_URL?.replace(/\/$/, "");
+if (!API_URL) throw new Error("VITE_API_URL is not defined");
+
 const loadRazorpayScript = () =>
   new Promise((resolve) => {
     if (window.Razorpay) return resolve(true);
@@ -114,7 +116,7 @@ export default function PrestigePage() {
   useEffect(() => {
     const fetchPlans = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/products`);
+        const res = await fetch(`${API_URL}/api/admin/products/public`);
         if (!res.ok) throw new Error("Failed");
         const data = await res.json();
         setDbPlans(data.length > 0 ? data : fallbackPlans);
@@ -149,7 +151,7 @@ export default function PrestigePage() {
   const savePartial = async (name, phone) => {
     if (!name && !phone) return;
     try {
-      const res = await fetch(`${API_URL}/api/auth/enquiry`, {
+      const res = await fetch(`${API_URL}/api/enquiry/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name || null, phone: phone || null, plan: selectedPlan?.title || "Not selected", enquiryId: enquiryId || null }),
@@ -173,7 +175,7 @@ export default function PrestigePage() {
     setIsSubmitting(true);
     setError("");
     try {
-      const res = await fetch(`${API_URL}/api/auth/enquiry`, {
+      const res = await fetch(`${API_URL}/api/enquiry/submit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: formData.name, phone: formData.phone, plan: selectedPlan?.title, enquiryId }),
@@ -186,7 +188,8 @@ export default function PrestigePage() {
       if (!loaded) throw new Error("Razorpay SDK failed to load.");
 
       const planData = dbPlans.find((p) => p.name === selectedPlan?.title);
-      const amount = planData ? Number(planData.price) : 3000;
+      const amount = planData ? Number(planData.price) : null;
+      if (!amount) throw new Error("Plan price not found. Please reselect your package.");
 
       const options = {
         key: import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -197,7 +200,7 @@ export default function PrestigePage() {
         prefill: { name: formData.name, contact: formData.phone },
         theme: { color: "#EA580C" },
         handler: async (response) => {
-          await fetch(`${API_URL}/api/auth/enquiry-payment-complete`, {
+          await fetch(`${API_URL}/api/enquiry/payment-complete`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ enquiryId: finalEnquiryId, paymentId: response.razorpay_payment_id }),
@@ -207,7 +210,7 @@ export default function PrestigePage() {
         },
         modal: {
           ondismiss: async () => {
-            await fetch(`${API_URL}/api/auth/enquiry-payment-dropped`, {
+            await fetch(`${API_URL}/api/enquiry/payment-dropped`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ enquiryId: finalEnquiryId }),
@@ -224,9 +227,10 @@ export default function PrestigePage() {
   };
 
   return (
-    <div className="bg-[#0b1220] text-white min-h-screen selection:bg-orange-500 overflow-x-hidden font-sans">
+    // ✅ FIXED: removed min-h-screen — it was causing dark bg to bleed into HeroSection above
+    <div className="bg-[#0b1220] text-white selection:bg-orange-500 overflow-x-hidden font-sans">
 
-      {/* 1. HERO — tight padding */}
+      {/* 1. HERO */}
       <section className="pt-20 pb-8 md:pt-32 md:pb-12 px-4 sm:px-6 md:px-12 text-center">
         <div className="max-w-3xl mx-auto">
           <h1 className="text-4xl sm:text-5xl md:text-7xl font-[1000] tracking-tighter leading-[0.9] uppercase mb-4">
@@ -240,7 +244,7 @@ export default function PrestigePage() {
         </div>
       </section>
 
-      {/* 2. PACKAGE GRID — tighter gaps */}
+      {/* 2. PACKAGE GRID */}
       <section className="pb-10 md:pb-16 px-4 sm:px-6 md:px-12">
         <div className="max-w-6xl mx-auto">
           {plansLoading ? (
@@ -257,7 +261,7 @@ export default function PrestigePage() {
         </div>
       </section>
 
-      {/* 3. CONTACT SECTION — compact */}
+      {/* 3. CONTACT SECTION */}
       <section ref={contactRef} className="bg-white pt-10 pb-10 md:pt-14 md:pb-14 px-4 sm:px-6 md:px-12 border-t-4 border-orange-500">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
 
@@ -320,7 +324,7 @@ export default function PrestigePage() {
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       onBlur={() => savePartial(formData.name, formData.phone)}
-                      className="bg-transparent w-full outline-none font-black text-[#0b1220] uppercase text-sm placeholder:text-slate-300 placeholder:normal-case placeholder:font-medium"
+                      className="bg-transparent w-full outline-none font-black text-[#0b1220] uppercase text-sm placeholder:text-slate-500 placeholder:normal-case placeholder:font-medium"
                       placeholder="Your Full Name"
                     />
                   </div>
@@ -336,7 +340,7 @@ export default function PrestigePage() {
                         setFormData({ ...formData, phone: val });
                       }}
                       onBlur={() => savePartial(formData.name, formData.phone)}
-                      className="bg-transparent w-full outline-none font-black text-[#0b1220] text-sm placeholder:text-slate-300 placeholder:font-medium"
+                      className="bg-transparent w-full outline-none font-black text-[#0b1220] text-sm placeholder:text-slate-500 placeholder:font-medium"
                       placeholder="10-Digit Mobile Number"
                     />
                   </div>

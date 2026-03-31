@@ -102,7 +102,7 @@ export default function StickyFooter() {
   <span className="btn-shine-3d"></span>
 
   <span className="relative z-10">
-    Book at ₹250
+    Book at ₹299
   </span>
 </motion.div>
       </div>

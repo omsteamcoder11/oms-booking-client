@@ -1,65 +1,86 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, ArrowUpRight, ShoppingCart, Utensils, Monitor,
-  Stethoscope, Activity, Home, CheckCircle2, Lightbulb,
-  Target, ExternalLink
+  Activity, CheckCircle2, Lightbulb, Target, Globe,
+  Code2, Layers, Cpu, BarChart2, Briefcase, Loader2
 } from "lucide-react";
 
-const portfolioData = [
-  {
-    id: 1, title: "E-Comm Solution", category: "Web Development",
-    description: "Complete e-commerce with payment integration and inventory management.",
-    icon: <ShoppingCart size={16} />,
-    image: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?q=80&w=1200&auto=format&fit=crop",
-    details: { overview: "Digital storefront for a regional retail chain.", challenges: "Real-time inventory syncing across local branches.", solution: "Node.js middleware with automated stock alerts.", tech: ["React.js", "Node.js", "MongoDB", "Razorpay"] }
-  },
-  {
-    id: 2, title: "Food Delivery App", category: "Mobile Apps",
-    description: "Mobile application for food ordering and delivery tracking.",
-    icon: <Utensils size={16} />,
-    image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?q=80&w=1200&auto=format&fit=crop",
-    details: { overview: "Localized food delivery network.", challenges: "GPS routing in semi-urban areas.", solution: "Custom landmark-based routing algorithm.", tech: ["Flutter", "Firebase", "Google Maps SDK"] }
-  },
-  {
-    id: 3, title: "Financial CMS", category: "Enterprise",
-    description: "Modern corporate website with custom CMS for financial data.",
-    icon: <Monitor size={16} />,
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=1200&auto=format&fit=crop",
-    details: { overview: "Secure enterprise CMS for an investment firm.", challenges: "Data compliance and high-speed visualization.", solution: "AES-256 encryption and Canvas-based rendering.", tech: ["Next.js", "PostgreSQL", "Auth0", "Chart.js"] }
-  },
-  {
-    id: 4, title: "HealthConnect", category: "AI Protocol",
-    description: "Medical diagnostic interface and patient record management.",
-    icon: <Stethoscope size={16} />,
-    image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?q=80&w=1200&auto=format&fit=crop",
-    details: { overview: "AI-assisted diagnostics for clinics.", challenges: "Simplified UI for medical terminology.", solution: "Icon-driven interface with automated reports.", tech: ["React Native", "Python", "FastAPI", "OpenAI"] }
-  },
-  {
-    id: 5, title: "Wearable Sync", category: "Mobile Apps",
-    description: "Smartwatch ecosystem for fitness tracking and analysis.",
-    icon: <Activity size={16} />,
-    image: "https://images.unsplash.com/photo-1510017803434-a899398421b3?q=80&w=1200&auto=format&fit=crop",
-    details: { overview: "Fitness ecosystem syncing wearable biometric data.", challenges: "Battery optimization for BLE sync.", solution: "Low Energy Bluetooth (BLE) threading.", tech: ["Kotlin", "Swift", "Bluetooth LE", "SQLite"] }
-  },
-  {
-    id: 6, title: "Real Estate Portal", category: "Web Development",
-    description: "Property management with virtual tour modules.",
-    icon: <Home size={16} />,
-    image: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?q=80&w=1200&auto=format&fit=crop",
-    details: { overview: "Luxury real estate portal for Southern India.", challenges: "Rendering 4K virtual tours on 3G networks.", solution: "Three.js with progressive loading.", tech: ["Three.js", "Strapi", "Cloudinary", "ElasticSearch"] }
+const API_URL = import.meta.env.VITE_API_URL;
+
+const CATEGORY_ICONS = {
+  "e-commerce":      <ShoppingCart size={16} />,
+  "ecommerce":       <ShoppingCart size={16} />,
+  "shop":            <ShoppingCart size={16} />,
+  "food":            <Utensils size={16} />,
+  "restaurant":      <Utensils size={16} />,
+  "web development": <Monitor size={16} />,
+  "web":             <Monitor size={16} />,
+  "website":         <Monitor size={16} />,
+  "app":             <Cpu size={16} />,
+  "mobile":          <Cpu size={16} />,
+  "analytics":       <BarChart2 size={16} />,
+  "dashboard":       <BarChart2 size={16} />,
+  "design":          <Layers size={16} />,
+  "ui":              <Layers size={16} />,
+  "api":             <Code2 size={16} />,
+  "backend":         <Code2 size={16} />,
+  "business":        <Briefcase size={16} />,
+  "marketing":       <Activity size={16} />,
+};
+
+function getIcon(category = "") {
+  const key = category.toLowerCase();
+  for (const [keyword, icon] of Object.entries(CATEGORY_ICONS)) {
+    if (key.includes(keyword)) return icon;
   }
-];
+  return <Globe size={16} />;
+}
+
+function parseTech(tech) {
+  if (!tech) return [];
+  if (Array.isArray(tech)) return tech;
+  return tech.split(",").map((t) => t.trim()).filter(Boolean);
+}
 
 export default function OrangePortfolio() {
+  const [projects, setProjects]               = useState([]);
+  const [loading, setLoading]                 = useState(true);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [activeCategory, setActiveCategory]   = useState("All");
+  const [categories, setCategories]           = useState(["All"]);
+
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const res  = await fetch(`${API_URL}/api/portfolio`);
+        const data = await res.json();
+        setProjects(data);
+        const unique = ["All", ...new Set(data.map((p) => p.category).filter(Boolean))];
+        setCategories(unique);
+      } catch (err) {
+        console.error("Failed to fetch portfolio:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
+
+  useEffect(() => {
+    if (!categories.includes(activeCategory)) setActiveCategory("All");
+  }, [categories]);
+
+  const filtered =
+    activeCategory === "All"
+      ? projects
+      : projects.filter((p) => p.category === activeCategory);
 
   return (
     <div className="bg-[#F8FAFC] text-slate-900 font-sans selection:bg-orange-100 antialiased">
 
-      {/* BG Decor */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute top-0 left-0 w-[40%] h-[40%] bg-orange-200/20 blur-[100px] rounded-full" />
         <div className="absolute bottom-0 right-0 w-[40%] h-[40%] bg-blue-100/30 blur-[100px] rounded-full" />
@@ -67,59 +88,102 @@ export default function OrangePortfolio() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-10 pt-6 md:pt-10 pb-10 md:pb-16">
 
-        {/* Header */}
-        <header className="mb-6 md:mb-10">
+        <header className="mb-6 md:mb-8">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 mb-2">
             <span className="h-[2px] w-6 bg-orange-600 rounded-full" />
             <span className="text-orange-600 text-[9px] font-black uppercase tracking-[0.3em]">Our Portfolio</span>
           </motion.div>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-slate-950 uppercase leading-none">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-slate-950 uppercase leading-none mb-6">
             ORANGE <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600">MEGA.</span>
           </h1>
+
+          <div className="flex flex-wrap gap-2">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border transition-all duration-200 ${
+                  activeCategory === cat
+                    ? "bg-orange-600 text-white border-orange-600"
+                    : "bg-white text-slate-500 border-slate-200 hover:border-orange-300 hover:text-orange-600"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </header>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-          {portfolioData.map((item, index) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.08 }}
-              onClick={() => setSelectedProject(item)}
-              whileHover={{ y: -5 }}
-              className="group cursor-pointer bg-white rounded-[1.5rem] flex flex-col overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-400"
-            >
-              {/* Image */}
-              <div className="aspect-[16/9] relative overflow-hidden bg-slate-100">
-                <img src={item.image} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt={item.title} />
-                <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[7px] font-black uppercase tracking-widest border border-white/50">
-                  {item.category}
-                </div>
-              </div>
+        {loading && (
+          <div className="flex items-center justify-center py-32">
+            <Loader2 className="animate-spin text-orange-500" size={36} />
+          </div>
+        )}
 
-              {/* Body */}
-              <div className="p-4 md:p-5 flex flex-col flex-1">
-                <div className="flex justify-between items-center mb-3">
-                  <div className="p-2 bg-orange-50 text-orange-600 rounded-xl group-hover:bg-orange-600 group-hover:text-white transition-colors">
-                    {item.icon}
+        {!loading && (
+          <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            <AnimatePresence>
+              {filtered.map((item, index) => (
+                <motion.div
+                  key={item.id}
+                  layout
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ delay: index * 0.06 }}
+                  onClick={() => setSelectedProject(item)}
+                  whileHover={{ y: -5 }}
+                  className="group cursor-pointer bg-white rounded-[1.5rem] flex flex-col overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-400"
+                >
+                  <div className="aspect-[16/9] relative overflow-hidden bg-slate-100">
+                    {item.image ? (
+                      <img
+                        src={item.image}
+                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                        alt={item.title}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-orange-50 text-orange-200">
+                        <Globe size={48} />
+                      </div>
+                    )}
+                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[7px] font-black uppercase tracking-widest border border-white/50">
+                      {item.category}
+                    </div>
                   </div>
-                  <span className="text-[9px] font-bold text-slate-300 tracking-widest uppercase">#0{item.id}</span>
-                </div>
-                <h3 className="text-base md:text-lg font-black text-slate-900 mb-1 leading-tight">{item.title}</h3>
-                <p className="text-slate-500 text-[11px] md:text-xs font-medium line-clamp-2">{item.description}</p>
-                <div className="mt-auto pt-3 flex items-center justify-between text-orange-600">
-                  <span className="text-[9px] font-black uppercase tracking-widest">View Details</span>
-                  <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+
+                  <div className="p-4 md:p-5 flex flex-col flex-1">
+                    <div className="flex justify-between items-center mb-3">
+                      <div className="p-2 bg-orange-50 text-orange-600 rounded-xl group-hover:bg-orange-600 group-hover:text-white transition-colors">
+                        {getIcon(item.category)}
+                      </div>
+                      <span className="text-[9px] font-bold text-slate-300 tracking-widest uppercase">
+                        #{String(item.id).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 className="text-base md:text-lg font-black text-slate-900 mb-1 leading-tight">{item.title}</h3>
+                    {item.description && (
+                      <p className="text-slate-500 text-[11px] md:text-xs font-medium line-clamp-2">{item.description}</p>
+                    )}
+                    <div className="mt-auto pt-3 flex items-center justify-between text-orange-600">
+                      <span className="text-[9px] font-black uppercase tracking-widest">View Details</span>
+                      <ArrowUpRight size={15} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        )}
+
+        {!loading && filtered.length === 0 && (
+          <div className="flex flex-col items-center justify-center py-20 text-slate-300">
+            <span className="text-5xl mb-3">📂</span>
+            <p className="text-sm font-bold uppercase tracking-widest">No projects in this category</p>
+          </div>
+        )}
       </div>
 
-      {/* DRAWER */}
       <AnimatePresence>
         {selectedProject && (
           <div className="fixed inset-0 z-[100] flex justify-end">
@@ -139,7 +203,6 @@ export default function OrangePortfolio() {
               onDragEnd={(_, info) => { if (info.offset.x > 80) setSelectedProject(null); }}
               className="relative w-full md:w-[500px] lg:w-[580px] bg-white h-full overflow-y-auto no-scrollbar shadow-2xl flex flex-col touch-pan-y"
             >
-              {/* Sticky header */}
               <div className="sticky top-0 z-30 px-4 py-3 md:px-6 md:py-4 bg-white/95 backdrop-blur-md border-b flex justify-between items-center shadow-sm">
                 <button
                   onClick={() => setSelectedProject(null)}
@@ -153,9 +216,14 @@ export default function OrangePortfolio() {
                 </div>
               </div>
 
-              {/* Hero image */}
               <div className="relative w-full h-[200px] md:h-[280px] shrink-0">
-                <img src={selectedProject.image} className="w-full h-full object-cover" alt="Hero" />
+                {selectedProject.image ? (
+                  <img src={selectedProject.image} className="w-full h-full object-cover" alt="Hero" />
+                ) : (
+                  <div className="w-full h-full bg-orange-50 flex items-center justify-center text-orange-200">
+                    <Globe size={64} />
+                  </div>
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-5 md:left-8 pr-5">
                   <h2 className="text-2xl md:text-4xl font-black tracking-tighter text-slate-950 leading-none uppercase">
@@ -164,26 +232,39 @@ export default function OrangePortfolio() {
                 </div>
               </div>
 
-              {/* Content */}
               <div className="px-5 py-6 md:px-8 md:py-8 space-y-6 mb-10">
-                {/* Tech tags */}
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedProject.details.tech.map(t => (
-                    <span key={t} className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-500 uppercase tracking-wide">
-                      {t}
-                    </span>
-                  ))}
-                </div>
+                {parseTech(selectedProject.tech).length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {parseTech(selectedProject.tech).map((t) => (
+                      <span key={t} className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-lg text-[9px] font-bold text-slate-500 uppercase tracking-wide">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 <div className="space-y-5">
-                  <DetailSection icon={<Target />} title="The Mission" text={selectedProject.details.overview} />
-                  <DetailSection icon={<Lightbulb />} title="The Challenge" text={selectedProject.details.challenges} />
-                  <DetailSection icon={<CheckCircle2 />} title="The Solution" text={selectedProject.details.solution} />
+                  {selectedProject.overview && (
+                    <DetailSection icon={<Target />} title="The Mission" text={selectedProject.overview} />
+                  )}
+                  {selectedProject.challenges && (
+                    <DetailSection icon={<Lightbulb />} title="The Challenge" text={selectedProject.challenges} />
+                  )}
+                  {selectedProject.solution && (
+                    <DetailSection icon={<CheckCircle2 />} title="The Solution" text={selectedProject.solution} />
+                  )}
                 </div>
 
-                <button className="w-full py-4 bg-orange-600 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-lg shadow-orange-200 flex items-center justify-center gap-2 hover:bg-slate-950 transition-colors">
-                  Launch Live Project <ExternalLink size={14} />
-                </button>
+                {selectedProject.url && (
+                  <a
+                    href={selectedProject.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full py-4 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all"
+                  >
+                    🔗 View Live Website
+                  </a>
+                )}
               </div>
             </motion.div>
           </div>

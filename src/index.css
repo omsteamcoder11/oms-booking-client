@@ -3,8 +3,10 @@
 
 
 /* src/index.css */
-body {
-  background: #050810;
+body, html {
+  background: #ffffff;
+  margin: 0;
+  padding: 0;
 }
 
 /* The Glass Grain Effect */

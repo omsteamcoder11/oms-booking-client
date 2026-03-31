@@ -78,9 +78,9 @@ export default function AboutOrangeMegaMobileOptimized() {
           <div className="lg:col-span-5 mt-4 lg:mt-0">
             <motion.div style={{ scale: scaleImage }} className="relative rounded-[1.5rem] overflow-hidden border border-white/10 shadow-xl">
               <img
-                src="https://images.unsplash.com/photo-1551434678-e076c223a692?auto=format&fit=crop&q=80"
+                src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&q=80"
                 className="w-full h-[220px] sm:h-[280px] md:h-[380px] object-cover"
-                alt="Engineering"
+                alt="Software engineering team at work"
               />
             </motion.div>
           </div>
@@ -91,7 +91,6 @@ export default function AboutOrangeMegaMobileOptimized() {
       <section className="py-10 md:py-16 bg-white text-[#020617] rounded-t-[2rem] md:rounded-t-[3rem] mt-6 md:mt-10">
         <div className="max-w-6xl mx-auto px-4 md:px-6">
 
-          {/* Section heading */}
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-8 md:mb-12 gap-4">
             <h2 className="text-4xl sm:text-5xl md:text-6xl font-[1000] italic uppercase tracking-tighter leading-none">
               CORE <br /><span className="text-orange-600">POWERS</span>
@@ -104,7 +103,6 @@ export default function AboutOrangeMegaMobileOptimized() {
             </div>
           </div>
 
-          {/* Cards grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-5">
             {[
               { icon: Cpu, title: "Custom ERP", text: "Integrated automation modules tailored for industrial and commercial operations." },
@@ -114,7 +112,7 @@ export default function AboutOrangeMegaMobileOptimized() {
               { icon: Users, title: "Advisory", text: "Strategic consultation for digital transformation and technical roadmaps." },
               { icon: Rocket, title: "System Scaling", text: "Cloud-native deployments engineered to support rapid expansion." },
             ].map((item, i) => (
-              <AdaptivePowerCard key={i} icon={item.icon} title={item.title} text={item.text} delay={i * 0.08} />
+              <AdaptivePowerCard key={item.title} icon={item.icon} title={item.title} text={item.text} delay={i * 0.08} />
             ))}
           </div>
         </div>
@@ -129,8 +127,8 @@ export default function AboutOrangeMegaMobileOptimized() {
               { val: "99.9%", label: "Uptime" },
               { val: "24/7", label: "Support" },
               { val: "Elite", label: "Standard" },
-            ].map((stat, i) => (
-              <div key={i} className="p-5 md:p-7 border border-white/5 rounded-[1rem] md:rounded-[1.5rem] bg-white/5 text-center">
+            ].map((stat) => (
+              <div key={stat.label} className="p-5 md:p-7 border border-white/5 rounded-[1rem] md:rounded-[1.5rem] bg-white/5 text-center">
                 <div className="text-2xl md:text-4xl font-[1000] text-orange-600 italic mb-1 tracking-tighter">
                   {stat.val}
                 </div>

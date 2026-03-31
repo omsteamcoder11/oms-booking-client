@@ -20,7 +20,7 @@ import Verify from "./Pages/Verify.jsx";
 import Terms from "./Pages/Terms";
 import Privacy from "./Pages/Privacy";
 import Refund from "./Pages/Refund";
-import RazorpayTest from "./Pages/RazorpayTest";
+// import RazorpayTest from "./Pages/RazorpayTest";
 import Profile from "./Pages/Profile";
 import Dashboard from "./Pages/Dashboard";
 import Onboarding from "./Components/Onboarding.jsx";
@@ -34,7 +34,7 @@ function Home() {
   return (
     <>
       <Header />
-      <main className="pt-[80px]">
+      <main className="pt-[80px] bg-[#0b1220]">
         {/* <Firstsection /> */}
         <Hero />
         <ProcessSection />
@@ -51,7 +51,7 @@ function Home() {
                 <WebsiteSection />
 
         <TechRadar />
-        <RazorpayTest />
+        {/* <RazorpayTest /> */}
       </main>
       <Footer />
     </>

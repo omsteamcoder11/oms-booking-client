@@ -26,7 +26,7 @@ const BookingDrawer = ({ isOpen, onClose, serviceName, price }) => {
             <h2>Review Your Order</h2>
             <div style={productBox}>
               <h3>{serviceName}</h3>
-              <p style={{color: 'blue'}}>Total: ₹{price}</p>
+              <p style={{color: '#ea580c'}}>Total: ₹{price}</p>
             </div>
             
             {/* THIS BUTTON TRIGGER RAZORPAY */}

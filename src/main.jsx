@@ -5,6 +5,8 @@ import App from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(
   <BrowserRouter>
-    <App />
+    <div className="bg-[#0b1220]">
+      <App />
+    </div>
   </BrowserRouter>
 );
