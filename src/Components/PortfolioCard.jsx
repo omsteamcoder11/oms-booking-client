@@ -11,24 +11,24 @@ import {
 const API_URL = import.meta.env.VITE_API_URL;
 
 const CATEGORY_ICONS = {
-  "e-commerce":      <ShoppingCart size={16} />,
-  "ecommerce":       <ShoppingCart size={16} />,
-  "shop":            <ShoppingCart size={16} />,
-  "food":            <Utensils size={16} />,
-  "restaurant":      <Utensils size={16} />,
+  "e-commerce": <ShoppingCart size={16} />,
+  "ecommerce":  <ShoppingCart size={16} />,
+  "shop":       <ShoppingCart size={16} />,
+  "food":       <Utensils size={16} />,
+  "restaurant": <Utensils size={16} />,
   "web development": <Monitor size={16} />,
-  "web":             <Monitor size={16} />,
-  "website":         <Monitor size={16} />,
-  "app":             <Cpu size={16} />,
-  "mobile":          <Cpu size={16} />,
-  "analytics":       <BarChart2 size={16} />,
-  "dashboard":       <BarChart2 size={16} />,
-  "design":          <Layers size={16} />,
-  "ui":              <Layers size={16} />,
-  "api":             <Code2 size={16} />,
-  "backend":         <Code2 size={16} />,
-  "business":        <Briefcase size={16} />,
-  "marketing":       <Activity size={16} />,
+  "web":        <Monitor size={16} />,
+  "website":    <Monitor size={16} />,
+  "app":        <Cpu size={16} />,
+  "mobile":     <Cpu size={16} />,
+  "analytics":  <BarChart2 size={16} />,
+  "dashboard":  <BarChart2 size={16} />,
+  "design":     <Layers size={16} />,
+  "ui":         <Layers size={16} />,
+  "api":        <Code2 size={16} />,
+  "backend":    <Code2 size={16} />,
+  "business":   <Briefcase size={16} />,
+  "marketing":  <Activity size={16} />,
 };
 
 function getIcon(category = "") {
@@ -43,6 +43,28 @@ function parseTech(tech) {
   if (!tech) return [];
   if (Array.isArray(tech)) return tech;
   return tech.split(",").map((t) => t.trim()).filter(Boolean);
+}
+
+// ── Skeleton Card ──────────────────────────────────────────────
+function SkeletonCard() {
+  return (
+    <div className="bg-white rounded-[1.5rem] overflow-hidden border border-slate-200">
+      <div className="aspect-[16/9] bg-slate-200 animate-pulse" />
+      <div className="p-5 space-y-3">
+        <div className="flex justify-between items-center">
+          <div className="w-9 h-9 rounded-xl bg-slate-200 animate-pulse" />
+          <div className="w-8 h-3 rounded bg-slate-200 animate-pulse" />
+        </div>
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-2/3" />
+        <div className="h-3 bg-slate-200 rounded animate-pulse w-full" />
+        <div className="h-3 bg-slate-200 rounded animate-pulse w-4/5" />
+        <div className="pt-2 flex justify-between items-center">
+          <div className="h-3 w-16 bg-slate-200 rounded animate-pulse" />
+          <div className="h-4 w-4 bg-slate-200 rounded animate-pulse" />
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function OrangePortfolio() {
@@ -78,14 +100,14 @@ export default function OrangePortfolio() {
       ? projects
       : projects.filter((p) => p.category === activeCategory);
 
+  // Count per category
+  const countFor = (cat) =>
+    cat === "All"
+      ? projects.length
+      : projects.filter((p) => p.category === cat).length;
+
   return (
-    <div className="bg-[#F8FAFC] text-slate-900 font-sans selection:bg-orange-100 antialiased">
-
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-0 left-0 w-[40%] h-[40%] bg-orange-200/20 blur-[100px] rounded-full" />
-        <div className="absolute bottom-0 right-0 w-[40%] h-[40%] bg-blue-100/30 blur-[100px] rounded-full" />
-      </div>
-
+    <div style={{ backgroundColor: "#F8FAFC" }} className="text-slate-900 font-sans selection:bg-orange-100 antialiased min-h-screen">
       <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-10 pt-6 md:pt-10 pb-10 md:pb-16">
 
         <header className="mb-6 md:mb-8">
@@ -97,26 +119,35 @@ export default function OrangePortfolio() {
             ORANGE <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-red-600">MEGA.</span>
           </h1>
 
+          {/* Filter buttons with count */}
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => (
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border transition-all duration-200 ${
+                className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border transition-all duration-200 ${
                   activeCategory === cat
                     ? "bg-orange-600 text-white border-orange-600"
                     : "bg-white text-slate-500 border-slate-200 hover:border-orange-300 hover:text-orange-600"
                 }`}
               >
                 {cat}
+                <span className={`px-1.5 py-0.5 rounded-full text-[8px] font-black ${
+                  activeCategory === cat
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-100 text-slate-400"
+                }`}>
+                  {countFor(cat)}
+                </span>
               </button>
             ))}
           </div>
         </header>
 
+        {/* Skeleton loading */}
         {loading && (
-          <div className="flex items-center justify-center py-32">
-            <Loader2 className="animate-spin text-orange-500" size={36} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
+            {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
           </div>
         )}
 
@@ -147,7 +178,7 @@ export default function OrangePortfolio() {
                         <Globe size={48} />
                       </div>
                     )}
-                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[7px] font-black uppercase tracking-widest border border-white/50">
+                    <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full text-[7px] font-black uppercase tracking-widest border border-slate-200 text-slate-700">
                       {item.category}
                     </div>
                   </div>
@@ -184,6 +215,7 @@ export default function OrangePortfolio() {
         )}
       </div>
 
+      {/* Detail Drawer */}
       <AnimatePresence>
         {selectedProject && (
           <div className="fixed inset-0 z-[100] flex justify-end">
@@ -201,9 +233,13 @@ export default function OrangePortfolio() {
               dragConstraints={{ left: 0, right: 100 }}
               dragElastic={0.05}
               onDragEnd={(_, info) => { if (info.offset.x > 80) setSelectedProject(null); }}
-              className="relative w-full md:w-[500px] lg:w-[580px] bg-white h-full overflow-y-auto no-scrollbar shadow-2xl flex flex-col touch-pan-y"
+              style={{ backgroundColor: "#ffffff" }}
+              className="relative w-full md:w-[500px] lg:w-[580px] h-full overflow-y-auto no-scrollbar shadow-2xl flex flex-col touch-pan-y"
             >
-              <div className="sticky top-0 z-30 px-4 py-3 md:px-6 md:py-4 bg-white/95 backdrop-blur-md border-b flex justify-between items-center shadow-sm">
+              <div
+                style={{ backgroundColor: "rgba(255,255,255,0.95)" }}
+                className="sticky top-0 z-30 px-4 py-3 md:px-6 md:py-4 backdrop-blur-md border-b border-slate-200 flex justify-between items-center shadow-sm"
+              >
                 <button
                   onClick={() => setSelectedProject(null)}
                   className="flex items-center gap-1.5 px-4 py-2 bg-slate-950 text-white rounded-full text-[9px] font-black uppercase tracking-widest active:scale-95 transition-transform"
@@ -256,8 +292,8 @@ export default function OrangePortfolio() {
                 </div>
 
                 {selectedProject.url && (
-                  <a
-                    href={selectedProject.url}
+                  
+                    <a href={selectedProject.url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full py-4 bg-orange-600 hover:bg-orange-700 text-white rounded-2xl font-black uppercase tracking-widest text-[10px] flex items-center justify-center gap-2 transition-all"

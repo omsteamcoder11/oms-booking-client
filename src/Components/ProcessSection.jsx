@@ -228,8 +228,7 @@ export default function PrestigePage() {
 
   return (
     // ✅ FIXED: removed min-h-screen — it was causing dark bg to bleed into HeroSection above
-    <div className="bg-[#0b1220] text-white selection:bg-orange-500 overflow-x-hidden font-sans">
-
+<div className="bg-[#0b1220] text-white selection:bg-orange-500 overflow-hidden font-sans">
       {/* 1. HERO */}
       <section className="pt-20 pb-8 md:pt-32 md:pb-12 px-4 sm:px-6 md:px-12 text-center">
         <div className="max-w-3xl mx-auto">

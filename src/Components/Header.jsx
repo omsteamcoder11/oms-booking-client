@@ -382,7 +382,7 @@ const handleBookNow = async (e) => {
       key: import.meta.env.VITE_RAZORPAY_KEY_ID,
       amount: 299 * 100,
       currency: "INR",
-      name: "ORANGE MEGA",
+      name: "ORANGE MEGA SOFTWARE",
       description: "Booking Payment",
       prefill: {
         name: formData.name,

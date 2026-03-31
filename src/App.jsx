@@ -34,13 +34,12 @@ function Home() {
   return (
     <>
       <Header />
-      <main className="pt-[80px] bg-[#0b1220]">
-        {/* <Firstsection /> */}
-        <Hero />
+<main className="pt-[80px]">     
+ <Hero />
         <ProcessSection />
         <PricingSection />
         <Services />
-        {/* <WebsiteSection /> */}
+        <WebsiteSection />
         <PortfolioCard />
         <Info />
         <Review />

@@ -66,22 +66,10 @@ export default function HeroSection() {
     }
   };
 
-  const fieldClass = (name) =>
-    `flex items-center gap-3 px-4 py-4 rounded-xl transition-all duration-200 ${
-      focusedField === name
-        ? "border-2 border-orange-500 shadow-[0_0_0_3px_rgba(249,115,22,0.3),0_4px_20px_rgba(0,0,0,0.4)]"
-        : "border-2 border-transparent shadow-[0_4px_20px_rgba(0,0,0,0.4)]"
-    }`;
-
-  const iconClass = (name) =>
-    `shrink-0 transition-colors duration-200 ${
-      focusedField === name ? "text-orange-500" : "text-slate-400"
-    }`;
-
   return (
-<div className="relative text-slate-900 font-sans overflow-hidden w-full" style={{ backgroundColor: "#ffffff", isolation: "isolate" }}>
-      <section className="pt-16 md:pt-20 pb-6 md:pb-10 px-4 md:px-6 lg:px-12">
-        <div className="max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+    <div className="text-slate-900 font-sans w-full" style={{ backgroundColor: "#ffffff" }}>
+      <section className="px-4 md:px-6 lg:px-12 py-8 md:py-16">
+        <div className="max-w-7xl mx-auto w-full flex flex-col lg:grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
 
           {/* LEFT */}
           <motion.div
@@ -143,60 +131,63 @@ export default function HeroSection() {
             </motion.div>
           </motion.div>
 
-          {/* RIGHT — DARK FORM CARD */}
+          {/* RIGHT — FORM CARD */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.8 }}
-            className="flex justify-center lg:justify-end"
-            style={{ isolation: "isolate" }}
+            className="w-full lg:flex lg:justify-end"
           >
-            <div className="w-full max-w-sm md:max-w-md relative" style={{ zIndex: 10 }}>
+            <div className="w-full lg:max-w-md relative">
 
               {/* Floating badge */}
               <motion.div
-                animate={{ y: [0, -6, 0] }}
+                animate={{ y: [0, -4, 0] }}
                 transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-orange-500 text-white px-4 py-1.5 rounded-full shadow-lg shadow-orange-500/40"
+                className="absolute -top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full"
+                style={{ backgroundColor: "#ea580c" }}
               >
-                <span className="relative flex h-2 w-2">
+                <span className="relative flex h-1.5 w-1.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
                 </span>
-                <span className="text-[9px] font-black uppercase tracking-widest whitespace-nowrap">Limited Slots Available</span>
+                <span className="text-[9px] font-black uppercase tracking-widest text-white whitespace-nowrap">
+                  Limited Slots
+                </span>
               </motion.div>
 
-              {/* Main card */}
+              {/* Card — FIX 1: pure black bg, visible side border, strong bottom accent */}
               <div
-                className="relative rounded-3xl p-6 md:p-8"
+                className="rounded-2xl p-7"
                 style={{
                   backgroundColor: "#000000",
-                  border: "1.5px solid rgba(255,255,255,0.1)",
-                  boxShadow: "0 32px 80px rgba(0,0,0,0.9)",
-                  contain: "paint",
-                  overflow: "hidden",
-                  position: "relative",
-                  zIndex: 2,
+                  border: "1.5px solid #2a2a2a",
+                  borderBottom: "6px solid #ea580c",
                 }}
               >
                 {/* Header */}
-                <div className="relative mb-6">
-                  <div className="flex items-center justify-between mb-1">
-                    <h3 className="text-xl md:text-2xl font-black tracking-tighter text-white uppercase italic">
+                <div className="mb-6">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xl font-black tracking-tighter text-white uppercase italic">
                       Get in Touch
                     </h3>
-                    <div className="flex items-center gap-1 bg-orange-500/10 border border-orange-500/20 rounded-full px-2.5 py-1">
-                      <span className="w-1.5 h-1.5 bg-orange-500 rounded-full animate-pulse" />
-                      <span className="text-[8px] font-black text-orange-400 uppercase tracking-wider">Free</span>
-                    </div>
+                    {/* FIX 2: FREE badge more visible */}
+                    <span
+                      className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full"
+                      style={{
+                        backgroundColor: "#ea580c",
+                        color: "#ffffff",
+                      }}
+                    >
+                      Free
+                    </span>
                   </div>
-                  <div className="h-[2px] w-10 bg-orange-500 rounded-full" />
-                  <p className="text-white/30 text-[10px] font-semibold mt-2 uppercase tracking-wider">
-                    We'll reach out within 24 hours
+                  <div className="h-[2px] w-10 mt-2 rounded-full" style={{ backgroundColor: "#ea580c" }} />
+                  <p className="text-white/40 text-[10px] font-semibold mt-1.5 uppercase tracking-wider">
+                    Reply within 24 hours
                   </p>
                 </div>
 
-                {/* Form */}
                 <AnimatePresence mode="wait">
                   {status === "success" ? (
                     <motion.div
@@ -204,86 +195,103 @@ export default function HeroSection() {
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0 }}
-                      className="text-center py-8 relative"
+                      className="text-center py-8"
                     >
-                      <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-4 border border-green-500/20">
-                        <CheckCircle2 className="text-green-400" size={32} />
+                      <div
+                        className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
+                        style={{ backgroundColor: "#0f2a1a", border: "1px solid #1a4a2a" }}
+                      >
+                        <CheckCircle2 className="text-green-400" size={28} />
                       </div>
-                      <p className="text-white font-black uppercase text-base tracking-wide">We Got Your Details!</p>
-                      <p className="text-white/40 text-xs mt-2">Our team will contact you shortly.</p>
+                      <p className="text-white font-black uppercase text-base tracking-wide">Got Your Details!</p>
+                      <p className="text-white/40 text-xs mt-1">We'll contact you shortly.</p>
                     </motion.div>
                   ) : (
-                    <motion.form
-                      key="form"
-                      onSubmit={handleSubmit}
-                      className="relative space-y-4"
-                    >
-                      {/* Name field */}
+                    <motion.form key="form" onSubmit={handleSubmit} className="space-y-4">
+
+                      {/* Name */}
                       <div>
                         <label className="block mb-1.5 text-[9px] font-black uppercase tracking-[0.3em] text-white/50">
                           Full Name
                         </label>
-                        <div className={fieldClass("fullName")} style={{ backgroundColor: "#ffffff" }}>
-                          <User size={15} className={iconClass("fullName")} />
+                        {/* FIX 3: input fields with visible border for contrast */}
+                        <div
+                          className="flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200"
+                          style={{
+                            backgroundColor: "#ffffff",
+                            border: focusedField === "fullName"
+                              ? "2px solid #ea580c"
+                              : "2px solid #e2e8f0",
+                          }}
+                        >
+                          <User size={15} style={{ color: focusedField === "fullName" ? "#ea580c" : "#94a3b8", flexShrink: 0 }} />
                           <input
                             name="fullName"
                             value={formData.fullName}
                             onChange={handleChange}
                             required
                             placeholder="John Doe"
-                            className="w-full bg-transparent outline-none text-sm text-slate-800 font-semibold placeholder:text-slate-500 placeholder:font-medium"
+                            className="w-full bg-transparent outline-none text-sm text-slate-800 font-semibold placeholder:text-slate-400"
                             onFocus={() => setFocusedField("fullName")}
                             onBlur={() => setFocusedField(null)}
                           />
                         </div>
                       </div>
 
-                      {/* Phone field */}
+                      {/* Phone */}
                       <div>
                         <label className="block mb-1.5 text-[9px] font-black uppercase tracking-[0.3em] text-white/50">
                           Phone Number
                         </label>
-                        <div className={fieldClass("phoneNumber")} style={{ backgroundColor: "#ffffff" }}>
-                          <Phone size={15} className={iconClass("phoneNumber")} />
+                        <div
+                          className="flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200"
+                          style={{
+                            backgroundColor: "#ffffff",
+                            border: focusedField === "phoneNumber"
+                              ? "2px solid #ea580c"
+                              : "2px solid #e2e8f0",
+                          }}
+                        >
+                          <Phone size={15} style={{ color: focusedField === "phoneNumber" ? "#ea580c" : "#94a3b8", flexShrink: 0 }} />
                           <input
                             name="phoneNumber"
                             value={formData.phoneNumber}
                             onChange={handleChange}
                             required
                             placeholder="+91 98765 43210"
-                            className="w-full bg-transparent outline-none text-sm text-slate-800 font-semibold placeholder:text-slate-500 placeholder:font-medium"
+                            className="w-full bg-transparent outline-none text-sm text-slate-800 font-semibold placeholder:text-slate-400"
                             onFocus={() => setFocusedField("phoneNumber")}
                             onBlur={() => setFocusedField(null)}
                           />
                         </div>
                       </div>
 
-                      {/* Submit button */}
+                      {/* Button */}
                       <motion.button
                         type="submit"
                         disabled={status === "loading"}
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
-                        className={`relative w-full py-4 rounded-xl text-white text-[11px] font-black tracking-[0.25em] uppercase flex items-center justify-center gap-2 transition-all overflow-hidden mt-2 ${
-                          status === "error" ? "bg-red-600" : "bg-orange-500 hover:bg-orange-600 shadow-lg shadow-orange-500/30"
-                        }`}
+                        className="w-full py-3.5 rounded-xl text-white text-[11px] font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2"
+                        style={{ backgroundColor: status === "error" ? "#dc2626" : "#ea580c" }}
+                        onMouseEnter={e => { if (status !== "error") e.currentTarget.style.backgroundColor = "#c2410c"; }}
+                        onMouseLeave={e => { if (status !== "error") e.currentTarget.style.backgroundColor = "#ea580c"; }}
                       >
-                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full hover:translate-x-full transition-transform duration-700" />
                         {status === "loading" ? (
-                          <Loader2 className="animate-spin" size={16} />
+                          <Loader2 className="animate-spin" size={15} />
                         ) : status === "error" ? (
                           "Try Again"
                         ) : (
                           <>
-                            <Send size={14} />
+                            <Send size={13} />
                             Send Proposal
-                            <ArrowRight size={14} className="ml-1" />
+                            <ArrowRight size={13} />
                           </>
                         )}
                       </motion.button>
 
-                      <p className="text-center text-white/20 text-[9px] font-semibold uppercase tracking-wider">
-                        🔒 Your info is 100% safe & private
+                      <p className="text-center text-white/30 text-[9px] font-semibold uppercase tracking-wider">
+                        🔒 100% safe & private
                       </p>
                     </motion.form>
                   )}
