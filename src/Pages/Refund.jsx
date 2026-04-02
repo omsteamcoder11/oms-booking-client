@@ -1,158 +1,207 @@
 "use client";
 
-import React, { useState } from "react";
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
-import { X, ArrowRight, Phone, ArrowLeft, Cpu, ShieldAlert, QrCode, Globe, HardDrive } from "lucide-react";
-import logo from "../assets/logo_transparent.png";
+import React from "react";
+import { motion } from "framer-motion";
+import { ArrowLeft, Cpu, Globe, HardDrive, ShieldCheck, Clock, CreditCard } from "lucide-react";
 
-export default function OrangeMegaSoftware() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [step, setStep] = useState(1);
-  const [hidden, setHidden] = useState(false);
-  const { scrollY } = useScroll();
+/* ── Reusable fade-up animation ── */
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 20 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true },
+  transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1], delay },
+});
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const previous = scrollY.getPrevious();
-    if (latest > previous && latest > 150) setHidden(true);
-    else setHidden(false);
-  });
+/* ── Data ── */
+const SECTIONS = [
+  {
+    icon: Cpu,
+    number: "01",
+    title: "Architectural Allocation",
+    body: "Upon project initiation, we deploy specific high-compute instances and developer modules. Once the discovery phase is complete and core engineering begins, resources are considered locked and non-refundable.",
+  },
+  {
+    icon: Globe,
+    number: "02",
+    title: "Third-Party Integrations",
+    body: "Fees paid for external API licenses, domain acquisitions, or specialised cloud storage are non-refundable as these are settled directly with global providers such as AWS, Azure, and Google Cloud.",
+  },
+  {
+    icon: HardDrive,
+    number: "03",
+    title: "Data Integrity & Termination",
+    body: "In the event of a service termination, all partial codebases remain the intellectual property of Orange Mega Software until final settlement is cleared in full.",
+  },
+];
 
-  const handleClose = () => {
-    setIsOpen(false);
-    setTimeout(() => setStep(1), 300);
-  };
+const BADGES = [
+  { icon: ShieldCheck, label: "Secure Processing" },
+  { icon: Clock,       label: "7–10 Business Days" },
+  { icon: CreditCard,  label: "Original Method Only" },
+];
 
+/* ── Component ── */
+export default function RefundPolicy() {
   return (
-    <div className="min-h-screen bg-white font-sans antialiased selection:bg-orange-100 overflow-x-hidden">
-      
-      {/* --- HEADER --- */}
-      <motion.header 
-        variants={{ visible: { y: 0 }, hidden: { y: "-100%" } }}
-        animate={hidden ? "hidden" : "visible"}
-        transition={{ duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
-        className="fixed top-0 left-0 right-0 z-[10000] h-16 md:h-24 flex items-center justify-between px-4 md:px-16 bg-slate-950 border-b border-white/5 shadow-2xl"
-      >
-        <div className="flex items-center gap-2 md:gap-4 cursor-pointer" onClick={() => window.scrollTo({top:0, behavior:'smooth'})}>
-          <img src={logo} alt="Logo" className="w-8 h-8 md:w-12 md:h-12 object-contain" />
-          <h1 className="uppercase italic font-black text-white text-[14px] md:text-[26px] tracking-tighter">
-            ORANGE <span className="text-orange-500">MEGA</span> SOFTWARE
-          </h1>
-        </div>
-        <button onClick={() => setIsOpen(true)} className="px-5 py-2 md:px-8 bg-orange-600 rounded-full text-white font-black text-[10px] md:text-[12px] uppercase tracking-widest">
-          Book
-        </button>
-      </motion.header>
+    <div style={{ minHeight: "100vh", background: "#f8f7f4", fontFamily: "Georgia, serif" }}>
 
-      {/* --- CONTENT --- */}
-      <main className="pt-28 md:pt-48 pb-40 px-5 md:px-20 max-w-7xl mx-auto">
-        <button 
-          onClick={() => window.history.back()} 
-          className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.25em] text-slate-400 hover:text-orange-600 transition-colors mb-12"
+      <style>{`
+        .rp-back {
+          display: inline-flex; align-items: center; gap: 7px;
+          font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+          text-transform: uppercase; color: #9e9b93;
+          background: none; border: none; cursor: pointer; padding: 0;
+          font-family: Georgia, serif; transition: color 0.2s;
+        }
+        .rp-back:hover { color: #e86c2c; }
+
+        .rp-card {
+          background: #ffffff;
+          border: 1px solid #e8e4dc;
+          border-radius: 16px;
+          padding: 28px 24px;
+          display: flex;
+          gap: 18px;
+          transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .rp-card:hover {
+          border-color: rgba(232,108,44,0.35);
+          transform: translateY(-2px);
+        }
+
+        .rp-icon-wrap {
+          width: 42px; height: 42px; border-radius: 10px;
+          background: #fff4ed; border: 1px solid #f4c9ae;
+          display: flex; align-items: center; justify-content: center;
+          flex-shrink: 0; margin-top: 2px;
+        }
+
+        .rp-badge {
+          display: inline-flex; align-items: center; gap: 7px;
+          background: #ffffff; border: 1px solid #e0dbd0;
+          border-radius: 999px; padding: 7px 14px;
+          font-size: 11px; font-weight: 600; color: #4a4740;
+          letter-spacing: 0.04em; white-space: nowrap;
+          font-family: Georgia, serif;
+        }
+
+        @media (max-width: 820px) {
+          .rp-layout { grid-template-columns: 1fr !important; gap: 40px !important; }
+          .rp-sticky  { position: static !important; }
+          .rp-title   { font-size: clamp(44px, 12vw, 72px) !important; }
+          .rp-inner   { padding: 40px 20px 64px !important; }
+          .rp-badges  { flex-wrap: wrap !important; }
+          .rp-legal   { padding: 24px 20px !important; }
+        }
+      `}</style>
+
+      <div className="rp-inner" style={{ maxWidth: 1060, margin: "0 auto", padding: "52px 40px 80px" }}>
+
+        {/* ── Back ── */}
+        <motion.div {...fadeUp(0)} style={{ marginBottom: 52 }}>
+          <button className="rp-back" onClick={() => window.history.back()}>
+            <ArrowLeft size={12} strokeWidth={2.5} />
+            Return to Systems
+          </button>
+        </motion.div>
+
+        {/* ── Two-column layout ── */}
+        <div
+          className="rp-layout"
+          style={{ display: "grid", gridTemplateColumns: "380px 1fr", gap: 72, alignItems: "start", marginBottom: 56 }}
         >
-          <ArrowLeft size={14} /> Return to Systems
-        </button>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 md:gap-16">
-          <div className="lg:col-span-5 space-y-6">
-            <h2 className="text-5xl md:text-8xl font-black uppercase tracking-tighter text-slate-950 leading-[0.85]">
-                Refund <br /> <span className="text-orange-600 italic">Protocols.</span>
-            </h2>
-            <div className="h-2 w-16 bg-orange-600 rounded-full" />
-            <p className="text-slate-400 text-sm font-bold uppercase tracking-widest">Version 4.2 // Enterprise Governance</p>
-          </div>
+          {/* Left — sticky hero */}
+          <motion.div className="rp-sticky" {...fadeUp(0.05)} style={{ position: "sticky", top: 40 }}>
 
-          <div className="lg:col-span-7 space-y-12">
-            {/* Section 1 */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Cpu className="text-orange-600" size={20} />
-                <h3 className="text-lg md:text-xl font-black uppercase text-slate-900 tracking-tight">1. Architectural Allocation</h3>
-              </div>
-              <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
-                Upon project initiation, we deploy specific high-compute instances and developer modules. Once the discovery phase is complete and core engineering begins, resources are considered "locked" and non-refundable.
-              </p>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 22 }}>
+              <span style={{ width: 22, height: 2, background: "#e86c2c", borderRadius: 2 }} />
+              <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "#e86c2c" }}>
+                Policy Document
+              </span>
             </div>
 
-            {/* Section 2 */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <Globe className="text-orange-600" size={20} />
-                <h3 className="text-lg md:text-xl font-black uppercase text-slate-900 tracking-tight">2. Third-Party Integrations</h3>
-              </div>
-              <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
-                Fees paid for external API licenses, domain acquisitions, or specialized cloud storage are non-refundable as these are paid directly to global providers (AWS, Azure, Google Cloud).
-              </p>
-            </div>
+            <h1
+              className="rp-title"
+              style={{
+                fontSize: "clamp(52px, 6vw, 76px)",
+                fontWeight: 900,
+                lineHeight: 0.9,
+                letterSpacing: "-0.04em",
+                color: "#1c1b19",
+                margin: "0 0 22px",
+              }}
+            >
+              Refund<br />
+              <span style={{ color: "#e86c2c", fontStyle: "italic" }}>Protocols.</span>
+            </h1>
 
-            {/* Section 3 */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <HardDrive className="text-orange-600" size={20} />
-                <h3 className="text-lg md:text-xl font-black uppercase text-slate-900 tracking-tight">3. Data Integrity & Termination</h3>
-              </div>
-              <p className="text-slate-600 leading-relaxed font-medium text-sm md:text-base">
-                In the event of a service termination, all partial codebases remain the intellectual property of Orange Mega Software until final settlement is cleared.
-              </p>
-            </div>
+            <div style={{ width: 44, height: 3, background: "#e86c2c", borderRadius: 2, marginBottom: 22 }} />
 
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex items-start gap-4">
-              <ShieldAlert className="text-orange-900 shrink-0" size={20} />
-              <p className="text-xs text-slate-500 font-medium">
-                <strong>Legal Note:</strong> Refunds are processed only via the original payment architecture. Processing may take 7–10 business days depending on global banking protocols.
-              </p>
-            </div>
+            <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", color: "#b0ada5", margin: "0 0 28px" }}>
+              Version 4.2 &nbsp;·&nbsp; Enterprise Governance
+            </p>
+
+            <p style={{ fontSize: 13.5, color: "#6e6b63", lineHeight: 1.85, margin: 0 }}>
+              Our refund framework protects both client investments and engineering commitments. Please review each clause carefully before initiating a project.
+            </p>
+          </motion.div>
+
+          {/* Right — policy cards */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            {SECTIONS.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <motion.div key={s.number} {...fadeUp(0.1 + i * 0.09)} className="rp-card">
+                  <div className="rp-icon-wrap">
+                    <Icon size={17} strokeWidth={1.6} color="#e86c2c" />
+                  </div>
+                  <div>
+                    <p style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.14em", color: "#c0bdb5", margin: "0 0 4px", textTransform: "uppercase" }}>
+                      {s.number}
+                    </p>
+                    <h3 style={{ fontSize: 15, fontWeight: 800, color: "#1c1b19", margin: "0 0 9px", letterSpacing: "-0.02em" }}>
+                      {s.title}
+                    </h3>
+                    <p style={{ fontSize: 13.5, color: "#6e6b63", margin: 0, lineHeight: 1.75 }}>
+                      {s.body}
+                    </p>
+                  </div>
+                </motion.div>
+              );
+            })}
           </div>
         </div>
-      </main>
 
-      {/* --- COMPACT STICKY FOOTER --- */}
-      <footer className="fixed bottom-0 left-0 right-0 z-[9999] bg-white/80 backdrop-blur-xl border-t border-slate-100 py-3 px-6 flex justify-start">
-        <div className="w-full max-w-7xl mx-auto">
-          <motion.a
-            href="tel:+919XXXXXXXXX"
-            animate={{ 
-              boxShadow: ["0 0 0 rgba(0,0,0,0)", "0 0 15px rgba(15,23,42,0.25)", "0 0 0 rgba(0,0,0,0)"] 
-            }}
-            transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-            whileTap={{ scale: 0.95 }}
-            className="flex items-center justify-center gap-2 w-fit px-6 h-10 md:h-12 rounded-lg bg-slate-950 text-white text-[10px] md:text-xs font-black uppercase tracking-[0.15em] shadow-lg"
-          >
-            <Phone size={14} fill="currentColor" />
-            Call 
-          </motion.a>
-        </div>
-      </footer>
-
-      {/* --- MODAL --- */}
-      <AnimatePresence>
-        {isOpen && (
-          <div className="fixed inset-0 z-[10001] flex items-center justify-center p-4">
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={handleClose} className="absolute inset-0 bg-black/98 backdrop-blur-xl" />
-            <motion.div layoutId="modal" className="relative w-full max-w-[380px] bg-[#0d0e12] border border-white/10 rounded-[2rem] p-8 shadow-2xl overflow-hidden">
-               <button onClick={handleClose} className="absolute top-5 right-5 text-white/20 hover:text-white transition-colors"><X size={20}/></button>
-               {step === 1 ? (
-                 <div className="space-y-6 text-white">
-                    <h2 className="text-xl font-black italic uppercase tracking-tight">Project <span className="text-orange-500">Inquiry</span></h2>
-                    <div className="space-y-4">
-                        <input type="text" placeholder="Your Name" className="w-full bg-white/5 border border-white/10 p-3.5 rounded-xl text-white outline-none focus:border-orange-500 transition-all text-sm placeholder:text-white/20" />
-                        <input type="tel" placeholder="Contact Number" className="w-full bg-white/5 border border-white/10 p-3.5 rounded-xl text-white outline-none focus:border-orange-500 transition-all text-sm placeholder:text-white/20" />
-                        <button onClick={() => setStep(2)} className="w-full py-3.5 bg-orange-600 text-white font-black uppercase text-[11px] rounded-xl flex items-center justify-center gap-2">Verify & Next <ArrowRight size={14}/></button>
-                    </div>
-                 </div>
-               ) : (
-                 <div className="text-center space-y-6">
-                    <h2 className="text-lg font-black italic text-white uppercase tracking-tight">Secure <span className="text-orange-500">Scan</span></h2>
-                    <div className="bg-white p-4 rounded-2xl inline-block relative shadow-2xl">
-                        <QrCode size={120} />
-                        <motion.div animate={{ top: ["5%", "90%"] }} transition={{ duration: 1.5, repeat: Infinity, repeatType: 'reverse' }} className="absolute left-0 right-0 h-1 bg-orange-500 shadow-[0_0_10px_#f97316] mx-3" />
-                    </div>
-                    <p className="text-white/40 text-[9px] uppercase font-bold tracking-[0.2em]">Authenticating Node...</p>
-                 </div>
-               )}
-            </motion.div>
+        {/* ── Legal footer block ── */}
+        <motion.div
+          {...fadeUp(0.38)}
+          className="rp-legal"
+          style={{
+            background: "#1c1b19",
+            borderRadius: 16,
+            padding: "28px 32px",
+            display: "flex",
+            flexDirection: "column",
+            gap: 18,
+          }}
+        >
+          <div className="rp-badges" style={{ display: "flex", gap: 8 }}>
+            {BADGES.map(({ icon: Icon, label }) => (
+              <div key={label} className="rp-badge">
+                <Icon size={12} color="#e86c2c" strokeWidth={2} />
+                {label}
+              </div>
+            ))}
           </div>
-        )}
-      </AnimatePresence>
+
+          <p style={{ fontSize: 13, color: "rgba(255,255,255,0.42)", margin: 0, lineHeight: 1.8, maxWidth: 700 }}>
+            <strong style={{ color: "rgba(255,255,255,0.72)", fontWeight: 600 }}>Legal Notice — </strong>
+            Refunds are processed exclusively via the original payment method used at the time of purchase. Settlements may take 7–10 business days depending on international banking protocols. Disputes must be raised within 14 days of the invoice date.
+          </p>
+        </motion.div>
+
+      </div>
     </div>
   );
 }

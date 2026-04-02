@@ -7,6 +7,8 @@ body, html {
   background: #0b1220;
   margin: 0;
   padding: 0;
+  overflow-x: hidden;  /* add this */
+  max-width: 100%;     /* add this */
 }
 
 /* The Glass Grain Effect */
@@ -154,6 +156,10 @@ body, html {
   z-index: 0;
 }
 
+#root {
+  overflow-x: hidden;  /* add this */
+  max-width: 100%;     /* add this */
+}
 /* Smooth moving shine */
 .btn-shine-3d {
   position: absolute;

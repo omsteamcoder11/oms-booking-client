@@ -67,236 +67,325 @@ export default function HeroSection() {
   };
 
   return (
-    <div className="text-slate-900 font-sans w-full" style={{ backgroundColor: "#ffffff" }}>
-      <section className="px-4 md:px-6 lg:px-12 py-8 md:py-16">
-        <div className="max-w-7xl mx-auto w-full flex flex-col lg:grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
+    <div style={{ backgroundColor: "#fff", minHeight: "calc(100dvh - 80px)", display: "flex", flexDirection: "column", justifyContent: "center" }}>
 
-          {/* LEFT */}
+      <style>{`
+        @keyframes ping {
+          75%, 100% { transform: scale(2); opacity: 0; }
+        }
+
+        .hs-section {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 32px 16px 40px;
+        }
+
+        .hs-grid {
+          display: flex;
+          flex-direction: column;
+          gap: 32px;
+          max-width: 1200px;
+          margin: 0 auto;
+        }
+        @media (min-width: 1024px) {
+          .hs-section { padding: 40px 48px; }
+          .hs-grid {
+            display: grid !important;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: center;
+          }
+        }
+
+        .hs-features {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px;
+          margin-bottom: 6px;
+        }
+
+        .hs-input-wrap {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background: #fff;
+          border-radius: 10px;
+          padding: 12px 14px;
+          transition: border-color 0.2s;
+          width: 100%;
+          box-sizing: border-box;
+        }
+        .hs-input {
+          width: 100%;
+          background: transparent;
+          outline: none;
+          border: none;
+          font-size: 14px;
+          font-weight: 600;
+          color: #1e293b;
+        }
+        .hs-input::placeholder { color: #94a3b8; }
+
+        .hs-btn {
+          width: 100%;
+          padding: 13px 24px;
+          border-radius: 10px;
+          color: #fff;
+          font-size: 12px;
+          font-weight: 900;
+          text-transform: uppercase;
+          letter-spacing: 0.15em;
+          border: none;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          box-sizing: border-box;
+        }
+        .hs-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+        .hs-card {
+          background: #000;
+          border: 1.5px solid #2a2a2a;
+          border-bottom: 4px solid #ea580c;
+          border-radius: 18px;
+          padding: 20px 18px 16px;
+          width: 100%;
+          box-sizing: border-box;
+        }
+
+        .hs-form {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+      `}</style>
+
+      <section className="hs-section">
+        <div className="hs-grid">
+
+          {/* ══ LEFT — CONTENT ══ */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
+            initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.7 }}
           >
-            <div className="flex items-center gap-2 mb-2">
-              <span className="w-6 h-[2px] bg-orange-500 rounded-full" />
-              <span className="text-[9px] font-black uppercase tracking-[0.3em] text-orange-600">Innovation First</span>
+            <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 8 }}>
+              <span style={{ width: 18, height: 2, background: "#ea580c", borderRadius: 2, display: "block" }} />
+              <span style={{ fontSize: 9, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.3em", color: "#ea580c" }}>
+                Innovation First
+              </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black leading-none tracking-tighter text-slate-950 mb-3 uppercase">
+            <h1 style={{
+              fontSize: "clamp(32px, 7vw, 58px)",
+              fontWeight: 900,
+              lineHeight: 0.95,
+              letterSpacing: "-0.04em",
+              textTransform: "uppercase",
+              color: "#020617",
+              marginBottom: 12,
+            }}>
               Building <br />
-              <span className="text-orange-600 italic">Reliable</span> <br />
+              <span style={{ color: "#ea580c", fontStyle: "italic" }}>Reliable</span> <br />
               Systems.
             </h1>
 
-            <p className="text-slate-600 text-xs md:text-sm max-w-sm border-l-4 border-orange-500/50 pl-4 mb-4">
+            <p style={{
+              fontSize: "clamp(11px, 1.5vw, 13px)",
+              color: "#475569",
+              borderLeft: "3px solid rgba(234,88,12,0.45)",
+              paddingLeft: 10,
+              marginBottom: 12,
+              maxWidth: 340,
+              lineHeight: 1.6,
+            }}>
               We design and build scalable software for organizations that prioritize{" "}
-              <span className="text-slate-900 font-bold">stability</span>.
+              <strong style={{ color: "#0f172a" }}>stability</strong>.
             </p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.6 }}
-            >
-              <div className="flex items-center gap-2 flex-wrap mb-2.5">
-                <div className="flex items-center gap-1.5 bg-slate-950 rounded-lg px-3 py-1.5">
-                  <Zap size={10} className="text-orange-500" fill="currentColor" />
-                  <span className="text-white font-black text-sm tracking-tight">₹7,800</span>
-                  <span className="text-slate-500 text-[8px] font-bold uppercase">/ website</span>
-                </div>
-                <div className="flex items-center gap-1 bg-orange-600 rounded-lg px-3 py-1.5">
-                  <span className="text-[8px] font-black uppercase tracking-wider text-white/80 mr-0.5">Ends in</span>
-                  {[{ v: hours, l: "h" }, { v: minutes, l: "m" }, { v: seconds, l: "s" }].map(({ v, l }, i) => (
-                    <React.Fragment key={l}>
-                      {i > 0 && <span className="text-white/40 font-black text-xs">:</span>}
-                      <span className="text-white font-black text-xs tabular-nums">
-                        {String(v).padStart(2, "0")}<span className="text-[8px] text-white/70">{l}</span>
-                      </span>
-                    </React.Fragment>
-                  ))}
-                </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 6, background: "#0f172a", borderRadius: 8, padding: "6px 12px" }}>
+                <Zap size={11} color="#ea580c" fill="#ea580c" />
+                <span style={{ color: "#fff", fontWeight: 900, fontSize: 14, letterSpacing: "-0.02em" }}>₹7,800</span>
+                <span style={{ color: "#64748b", fontSize: 9, fontWeight: 700, textTransform: "uppercase" }}>/website</span>
               </div>
 
-              <div className="flex flex-wrap gap-1">
-                {FEATURES.map((f) => (
-                  <div key={f} className="flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-full px-2 py-0.5">
-                    <CheckCircle size={8} className="text-orange-500 shrink-0" />
-                    <span className="text-[8px] font-bold text-slate-600 uppercase tracking-wide">{f}</span>
-                  </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 3, background: "#ea580c", borderRadius: 8, padding: "6px 11px" }}>
+                <span style={{ fontSize: 9, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.1em", color: "rgba(255,255,255,0.8)", marginRight: 3 }}>Ends in</span>
+                {[{ v: hours, l: "h" }, { v: minutes, l: "m" }, { v: seconds, l: "s" }].map(({ v, l }, i) => (
+                  <React.Fragment key={l}>
+                    {i > 0 && <span style={{ color: "rgba(255,255,255,0.4)", fontWeight: 900, fontSize: 11 }}>:</span>}
+                    <span style={{ color: "#fff", fontWeight: 900, fontSize: 12, fontVariantNumeric: "tabular-nums" }}>
+                      {String(v).padStart(2, "0")}<span style={{ fontSize: 9, color: "rgba(255,255,255,0.65)" }}>{l}</span>
+                    </span>
+                  </React.Fragment>
                 ))}
               </div>
-              <p className="text-[8px] text-slate-400 font-semibold mt-1.5">
-                GST 18% · Annual Renewal ₹3,000 · No hidden charges
-              </p>
-            </motion.div>
+            </div>
+
+            <div className="hs-features">
+              {FEATURES.map((f) => (
+                <div key={f} style={{
+                  display: "flex", alignItems: "center", gap: 4,
+                  background: "#f1f5f9", border: "1px solid #e2e8f0",
+                  borderRadius: 999, padding: "3px 8px",
+                }}>
+                  <CheckCircle size={8} color="#ea580c" style={{ flexShrink: 0 }} />
+                  <span style={{ fontSize: 8, fontWeight: 700, color: "#475569", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    {f}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <p style={{ fontSize: 9, color: "#94a3b8", fontWeight: 600, marginTop: 4 }}>
+              GST 18% · Annual Renewal ₹3,000 · No hidden charges
+            </p>
           </motion.div>
 
-          {/* RIGHT — FORM CARD */}
+          {/* ══ RIGHT — FORM ══ */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            className="w-full lg:flex lg:justify-end"
+            transition={{ delay: 0.25, duration: 0.7 }}
+            style={{ width: "100%", position: "relative" }}
           >
-            <div className="w-full lg:max-w-md relative">
+            {/* Limited slots badge */}
+            <motion.div
+              animate={{ y: [0, -4, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              style={{
+                position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)",
+                zIndex: 20, display: "flex", alignItems: "center", gap: 5,
+                background: "#ea580c", padding: "4px 12px", borderRadius: 999, whiteSpace: "nowrap",
+              }}
+            >
+              <span style={{ position: "relative", display: "flex", width: 6, height: 6 }}>
+                <span style={{
+                  position: "absolute", inset: 0, borderRadius: "50%", background: "#fff",
+                  opacity: 0.75, animation: "ping 1.2s cubic-bezier(0,0,0.2,1) infinite",
+                }} />
+                <span style={{ position: "relative", width: 6, height: 6, borderRadius: "50%", background: "#fff" }} />
+              </span>
+              <span style={{ fontSize: 9, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.14em", color: "#fff" }}>
+                Limited Slots
+              </span>
+            </motion.div>
 
-              {/* Floating badge */}
-              <motion.div
-                animate={{ y: [0, -4, 0] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute -top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full"
-                style={{ backgroundColor: "#ea580c" }}
-              >
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-white" />
-                </span>
-                <span className="text-[9px] font-black uppercase tracking-widest text-white whitespace-nowrap">
-                  Limited Slots
-                </span>
-              </motion.div>
-
-              {/* Card — FIX 1: pure black bg, visible side border, strong bottom accent */}
-              <div
-                className="rounded-2xl p-7"
-                style={{
-                  backgroundColor: "#000000",
-                  border: "1.5px solid #2a2a2a",
-                  borderBottom: "6px solid #ea580c",
-                }}
-              >
-                {/* Header */}
-                <div className="mb-6">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-xl font-black tracking-tighter text-white uppercase italic">
-                      Get in Touch
-                    </h3>
-                    {/* FIX 2: FREE badge more visible */}
-                    <span
-                      className="text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-full"
-                      style={{
-                        backgroundColor: "#ea580c",
-                        color: "#ffffff",
-                      }}
-                    >
-                      Free
-                    </span>
-                  </div>
-                  <div className="h-[2px] w-10 mt-2 rounded-full" style={{ backgroundColor: "#ea580c" }} />
-                  <p className="text-white/40 text-[10px] font-semibold mt-1.5 uppercase tracking-wider">
-                    Reply within 24 hours
-                  </p>
+            {/* Card */}
+            <div className="hs-card">
+              <div style={{ marginBottom: 14 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                  <h3 style={{ fontSize: 18, fontWeight: 900, letterSpacing: "-0.03em", color: "#fff", textTransform: "uppercase", fontStyle: "italic", margin: 0 }}>
+                    Get in Touch
+                  </h3>
+                  <span style={{
+                    fontSize: 9, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.1em",
+                    background: "#ea580c", color: "#fff", padding: "4px 10px", borderRadius: 999,
+                  }}>
+                    Free
+                  </span>
                 </div>
-
-                <AnimatePresence mode="wait">
-                  {status === "success" ? (
-                    <motion.div
-                      key="success"
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="text-center py-8"
-                    >
-                      <div
-                        className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4"
-                        style={{ backgroundColor: "#0f2a1a", border: "1px solid #1a4a2a" }}
-                      >
-                        <CheckCircle2 className="text-green-400" size={28} />
-                      </div>
-                      <p className="text-white font-black uppercase text-base tracking-wide">Got Your Details!</p>
-                      <p className="text-white/40 text-xs mt-1">We'll contact you shortly.</p>
-                    </motion.div>
-                  ) : (
-                    <motion.form key="form" onSubmit={handleSubmit} className="space-y-4">
-
-                      {/* Name */}
-                      <div>
-                        <label className="block mb-1.5 text-[9px] font-black uppercase tracking-[0.3em] text-white/50">
-                          Full Name
-                        </label>
-                        {/* FIX 3: input fields with visible border for contrast */}
-                        <div
-                          className="flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200"
-                          style={{
-                            backgroundColor: "#ffffff",
-                            border: focusedField === "fullName"
-                              ? "2px solid #ea580c"
-                              : "2px solid #e2e8f0",
-                          }}
-                        >
-                          <User size={15} style={{ color: focusedField === "fullName" ? "#ea580c" : "#94a3b8", flexShrink: 0 }} />
-                          <input
-                            name="fullName"
-                            value={formData.fullName}
-                            onChange={handleChange}
-                            required
-                            placeholder="John Doe"
-                            className="w-full bg-transparent outline-none text-sm text-slate-800 font-semibold placeholder:text-slate-400"
-                            onFocus={() => setFocusedField("fullName")}
-                            onBlur={() => setFocusedField(null)}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Phone */}
-                      <div>
-                        <label className="block mb-1.5 text-[9px] font-black uppercase tracking-[0.3em] text-white/50">
-                          Phone Number
-                        </label>
-                        <div
-                          className="flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200"
-                          style={{
-                            backgroundColor: "#ffffff",
-                            border: focusedField === "phoneNumber"
-                              ? "2px solid #ea580c"
-                              : "2px solid #e2e8f0",
-                          }}
-                        >
-                          <Phone size={15} style={{ color: focusedField === "phoneNumber" ? "#ea580c" : "#94a3b8", flexShrink: 0 }} />
-                          <input
-                            name="phoneNumber"
-                            value={formData.phoneNumber}
-                            onChange={handleChange}
-                            required
-                            placeholder="+91 98765 43210"
-                            className="w-full bg-transparent outline-none text-sm text-slate-800 font-semibold placeholder:text-slate-400"
-                            onFocus={() => setFocusedField("phoneNumber")}
-                            onBlur={() => setFocusedField(null)}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Button */}
-                      <motion.button
-                        type="submit"
-                        disabled={status === "loading"}
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        className="w-full py-3.5 rounded-xl text-white text-[11px] font-black tracking-[0.2em] uppercase flex items-center justify-center gap-2"
-                        style={{ backgroundColor: status === "error" ? "#dc2626" : "#ea580c" }}
-                        onMouseEnter={e => { if (status !== "error") e.currentTarget.style.backgroundColor = "#c2410c"; }}
-                        onMouseLeave={e => { if (status !== "error") e.currentTarget.style.backgroundColor = "#ea580c"; }}
-                      >
-                        {status === "loading" ? (
-                          <Loader2 className="animate-spin" size={15} />
-                        ) : status === "error" ? (
-                          "Try Again"
-                        ) : (
-                          <>
-                            <Send size={13} />
-                            Send Proposal
-                            <ArrowRight size={13} />
-                          </>
-                        )}
-                      </motion.button>
-
-                      <p className="text-center text-white/30 text-[9px] font-semibold uppercase tracking-wider">
-                        🔒 100% safe & private
-                      </p>
-                    </motion.form>
-                  )}
-                </AnimatePresence>
+                <div style={{ width: 28, height: 2, background: "#ea580c", borderRadius: 2, marginTop: 6 }} />
+                <p style={{ fontSize: 9, color: "rgba(255,255,255,0.38)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.14em", marginTop: 4 }}>
+                  Reply within 24 hours
+                </p>
               </div>
+
+              <AnimatePresence mode="wait">
+                {status === "success" ? (
+                  <motion.div
+                    key="success"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    style={{ textAlign: "center", padding: "20px 0" }}
+                  >
+                    <div style={{
+                      width: 48, height: 48, borderRadius: "50%",
+                      background: "#0f2a1a", border: "1px solid #1a4a2a",
+                      display: "flex", alignItems: "center", justifyContent: "center",
+                      margin: "0 auto 10px",
+                    }}>
+                      <CheckCircle2 color="#4ade80" size={22} />
+                    </div>
+                    <p style={{ color: "#fff", fontWeight: 900, textTransform: "uppercase", fontSize: 14 }}>Got Your Details!</p>
+                    <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 11, marginTop: 4 }}>We'll contact you shortly.</p>
+                  </motion.div>
+                ) : (
+                  <motion.form key="form" onSubmit={handleSubmit} className="hs-form">
+
+                    {/* Name */}
+                    <div>
+                      <label style={{ display: "block", fontSize: 9, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.25em", color: "rgba(255,255,255,0.45)", marginBottom: 6 }}>
+                        Full Name
+                      </label>
+                      <div className="hs-input-wrap" style={{ border: focusedField === "fullName" ? "1.5px solid #ea580c" : "1.5px solid #e2e8f0" }}>
+                        <User size={14} color={focusedField === "fullName" ? "#ea580c" : "#94a3b8"} style={{ flexShrink: 0 }} />
+                        <input
+                          className="hs-input"
+                          name="fullName"
+                          value={formData.fullName}
+                          onChange={handleChange}
+                          required
+                          placeholder="John Doe"
+                          onFocus={() => setFocusedField("fullName")}
+                          onBlur={() => setFocusedField(null)}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Phone */}
+                    <div>
+                      <label style={{ display: "block", fontSize: 9, fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.25em", color: "rgba(255,255,255,0.45)", marginBottom: 6 }}>
+                        Phone Number
+                      </label>
+                      <div className="hs-input-wrap" style={{ border: focusedField === "phoneNumber" ? "1.5px solid #ea580c" : "1.5px solid #e2e8f0" }}>
+                        <Phone size={14} color={focusedField === "phoneNumber" ? "#ea580c" : "#94a3b8"} style={{ flexShrink: 0 }} />
+                        <input
+                          className="hs-input"
+                          name="phoneNumber"
+                          value={formData.phoneNumber}
+                          onChange={handleChange}
+                          required
+                          placeholder="+91 98765 43210"
+                          onFocus={() => setFocusedField("phoneNumber")}
+                          onBlur={() => setFocusedField(null)}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Submit */}
+                    <motion.button
+                      type="submit"
+                      disabled={status === "loading"}
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="hs-btn"
+                      style={{ background: status === "error" ? "#dc2626" : "#ea580c" }}
+                    >
+                      {status === "loading" ? (
+                        <Loader2 className="animate-spin" size={14} />
+                      ) : status === "error" ? (
+                        "Try Again"
+                      ) : (
+                        <>
+                          <Send size={12} />
+                          Send 
+                          <ArrowRight size={12} />
+                        </>
+                      )}
+                    </motion.button>
+
+                    <p style={{ textAlign: "center", fontSize: 9, color: "rgba(255,255,255,0.28)", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.1em" }}>
+                      🔒 100% safe & private
+                    </p>
+
+                  </motion.form>
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
 

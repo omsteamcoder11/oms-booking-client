@@ -6,7 +6,7 @@ import Hero from "./Components/Hero";
 import Services from "./Components/Services";
 import PortfolioCard from "./Components/PortfolioCard";
 import Features from "./Components/Features";
-import Cards from "./Components/Systemcapabilities";
+// import Cards from "./Components/Systemcapabilities";
 import Info from "./Components/Info";
 import Aboutus from "./Components/Aboutus";
 import Review from "./Components/Review";
@@ -27,24 +27,27 @@ import Onboarding from "./Components/Onboarding.jsx";
 import WebsiteSection from "./Components/website";
 // import Firstsection from "./Components/Firstsection";
 import PricingSection from './Components/PricingSection';
+import useVerificationTags from './hooks/useVerificationTags'
 
 // import AdminPanel from "./Components/AdminPanel";
 
 function Home() {
+  useVerificationTags();
   return (
     <>
       <Header />
-<main className="pt-[80px]">     
+<main className="pt-[64px] sm:pt-[80px] overflow-x-hidden w-full">
  <Hero />
         <ProcessSection />
         <PricingSection />
-        <Services />
+        
         <WebsiteSection />
         <PortfolioCard />
         <Info />
         <Review />
         <Features />
-        <Cards />
+        <Services />
+        {/* <Cards /> */}
         <Aboutus />
         <HowWeWork />
                 <WebsiteSection />

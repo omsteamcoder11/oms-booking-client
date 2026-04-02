@@ -3,8 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, Loader2, CheckCircle2, LogOut, Lock, MailCheck, ChevronDown } from "lucide-react";
 import logo from "../assets/logo_transparent.png";
 
-// ✅ Country list with flags and dial codes
-// ✅ All world countries with flags and dial codes
 const COUNTRIES = [
   { code: "IN", name: "India", dial: "+91", flag: "🇮🇳" },
   { code: "US", name: "United States", dial: "+1", flag: "🇺🇸" },
@@ -182,10 +180,10 @@ export default function Header() {
   const [visible, setVisible] = useState(true);
   const lastScrollY = useRef(0);
   const [isLoginView, setIsLoginView] = useState(false);
-  // ✅ Country code state
 
-  const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]); // default India
+  const [selectedCountry, setSelectedCountry] = useState(COUNTRIES[0]);
   const [phoneNumber, setPhoneNumber] = useState("");
+  const [phoneInputFocused, setPhoneInputFocused] = useState(false);
   const [countryDropdownOpen, setCountryDropdownOpen] = useState(false);
   const [countrySearch, setCountrySearch] = useState("");
   const dropdownRef = useRef(null);
@@ -202,7 +200,6 @@ export default function Header() {
 
   const savedUserId = useRef(null);
 
-  // ✅ Auto-detect country from IP
   useEffect(() => {
     const detectCountry = async () => {
       try {
@@ -220,7 +217,6 @@ export default function Header() {
     detectCountry();
   }, []);
 
-  // ✅ Close country dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
@@ -232,7 +228,6 @@ export default function Header() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // ✅ Update formData.phone whenever phone number or country changes
   useEffect(() => {
     const fullPhone = phoneNumber ? `${selectedCountry.dial}${phoneNumber}` : "";
     setFormData(prev => ({ ...prev, phone: fullPhone }));
@@ -295,164 +290,156 @@ export default function Header() {
       return null;
     }
   };
-const handleSwitchToLogin = async (e) => {
-  if (e) e.preventDefault();
-  // ✅ If no email entered, just show OTP screen with email input
-  if (!formData.email) {
-    setIsLoginView(true);
-    setShowOtpScreen(false);
-    return;
-  }
-  setIsProcessing(true);
-  setError(null);
-  try {
-    const res = await fetch(`${API_URL}/api/auth/send-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: formData.email }),
-    });
-    if (res.ok) {
-      setShowOtpScreen(true);
-      setIsLoginView(false);
-    } else {
-      const data = await res.json();
-      setError(data.error || "Could not send OTP.");
-    }
-  } catch {
-    setError("Server connection failed.");
-  } finally {
-    setIsProcessing(false);
-  }
-};
 
-  const handleVerifyOTP = async (e) => {
-  e.preventDefault();
-  setIsProcessing(true);
-  setError(null);
-  try {
-    const res = await fetch(`${API_URL}/api/auth/verify-otp`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: formData.email, otp }),
-    });
-    const data = await res.json();
-    if (res.ok && data.login) {
-      localStorage.setItem("authToken", data.token);
-      localStorage.setItem("loggedUser", JSON.stringify(data.user));
-      setUser(data.user);
-      setIsOpen(false);
-      
-      // ✅ This sends them to your onboarding page automatically
- window.location.href = `/onboarding?email=${encodeURIComponent(formData.email)}`;
-    } else {
-      setError(data.error || "Invalid OTP code.");
-    }
-  } catch {
-    setError("Verification failed.");
-  } finally {
-    setIsProcessing(false);
-  }
-};
-    // ─── Replace the options object inside handleBookNow ─────────────────────────
-// Find this section in Header.jsx and replace it
-
-const handleBookNow = async (e) => {
-  e.preventDefault();
-  setIsProcessing(true);
-  setError(null);
-
-  try {
-    // ✅ Require email before proceeding
+  const handleSwitchToLogin = async (e) => {
+    if (e) e.preventDefault();
     if (!formData.email) {
-      setError("Please enter your email address.");
-      setIsProcessing(false);
+      setIsLoginView(true);
+      setShowOtpScreen(false);
       return;
     }
+    setIsProcessing(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_URL}/api/auth/send-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: formData.email }),
+      });
+      if (res.ok) {
+        setShowOtpScreen(true);
+        setIsLoginView(false);
+      } else {
+        const data = await res.json();
+        setError(data.error || "Could not send OTP.");
+      }
+    } catch {
+      setError("Server connection failed.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
-    const resData = await saveToDb(formData);
-    const userId = resData?.userId || savedUserId.current || null;
+  const handleVerifyOTP = async (e) => {
+    e.preventDefault();
+    setIsProcessing(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API_URL}/api/auth/verify-otp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: formData.email, otp }),
+      });
+      const data = await res.json();
+      if (res.ok && data.login) {
+        localStorage.setItem("authToken", data.token);
+        localStorage.setItem("loggedUser", JSON.stringify(data.user));
+        setUser(data.user);
+        setIsOpen(false);
+        window.location.href = `/onboarding?email=${encodeURIComponent(formData.email)}`;
+      } else {
+        setError(data.error || "Invalid OTP code.");
+      }
+    } catch {
+      setError("Verification failed.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
-    const loaded = await loadRazorpayScript();
-    if (!loaded) throw new Error("Razorpay could not be loaded.");
+  const handleBookNow = async (e) => {
+    e.preventDefault();
+    setIsProcessing(true);
+    setError(null);
 
-    // ✅ Track if payment completed — prevents dropped from firing after success
-    let paymentDone = false;
-
-    const options = {
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
-      amount: 299 * 100,
-      currency: "INR",
-      name: "ORANGE MEGA SOFTWARE",
-      description: "Booking Payment",
-      prefill: {
-        name: formData.name,
-        email: formData.email,
-        contact: formData.phone,
-      },
-
-      // ✅ Called only on successful payment
-      handler: async (response) => {
-        paymentDone = true; // Mark as done so ondismiss doesn't fire dropped
-
-        const payload = {
-          userId,
-          email: formData.email,
-          paymentId: response.razorpay_payment_id,
-        };
-
-        const res = await fetch(`${API_URL}/api/auth/payment-complete`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-
-        const result = await res.json();
-        console.log("✅ payment-complete response:", result);
-
-        localStorage.removeItem("formSessionId");
-        if (formData.email) localStorage.setItem("paymentEmail", formData.email);
-
-        setBookingSuccess(true);
+    try {
+      if (!formData.email) {
+        setError("Please enter your email address.");
         setIsProcessing(false);
-      },
+        return;
+      }
 
-      modal: {
-        // ✅ Only fire dropped if payment was NOT completed
-        ondismiss: async () => {
-          if (paymentDone) return; // Don't fire dropped after success
+      const resData = await saveToDb(formData);
+      const userId = resData?.userId || savedUserId.current || null;
 
-          console.warn("⚠️ Payment modal dismissed — marking as dropped");
+      const loaded = await loadRazorpayScript();
+      if (!loaded) throw new Error("Razorpay could not be loaded.");
 
-          try {
-            await fetch(`${API_URL}/api/auth/payment-dropped`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                userId,
-                email: formData.email,
-                name: formData.name,
-              }),
-            });
-            console.log("✅ Payment dropped saved for:", formData.email);
-          } catch (err) {
-            console.error("❌ Failed to save dropped payment:", err.message);
-          }
+      let paymentDone = false;
 
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: 299 * 100,
+        currency: "INR",
+        name: "ORANGE MEGA SOFTWARE",
+        description: "Booking Payment",
+        prefill: {
+          name: formData.name,
+          email: formData.email,
+          contact: formData.phone,
+        },
+
+        handler: async (response) => {
+          paymentDone = true;
+
+          const payload = {
+            userId,
+            email: formData.email,
+            paymentId: response.razorpay_payment_id,
+          };
+
+          const res = await fetch(`${API_URL}/api/auth/payment-complete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+
+          const result = await res.json();
+          console.log("✅ payment-complete response:", result);
+
+          localStorage.removeItem("formSessionId");
+          if (formData.email) localStorage.setItem("paymentEmail", formData.email);
+
+          setBookingSuccess(true);
           setIsProcessing(false);
         },
-      },
 
-      theme: { color: "#EA580C" },
-    };
+        modal: {
+          ondismiss: async () => {
+            if (paymentDone) return;
 
-    new window.Razorpay(options).open();
+            console.warn("⚠️ Payment modal dismissed — marking as dropped");
 
-  } catch (err) {
-    console.error("❌ handleBookNow error:", err.message);
-    setError(err.message);
-    setIsProcessing(false);
-  }
-};
+            try {
+              await fetch(`${API_URL}/api/auth/payment-dropped`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  userId,
+                  email: formData.email,
+                  name: formData.name,
+                }),
+              });
+              console.log("✅ Payment dropped saved for:", formData.email);
+            } catch (err) {
+              console.error("❌ Failed to save dropped payment:", err.message);
+            }
+
+            setIsProcessing(false);
+          },
+        },
+
+        theme: { color: "#EA580C" },
+      };
+
+      new window.Razorpay(options).open();
+
+    } catch (err) {
+      console.error("❌ handleBookNow error:", err.message);
+      setError(err.message);
+      setIsProcessing(false);
+    }
+  };
 
   const filteredCountries = COUNTRIES.filter(
     c =>
@@ -512,30 +499,32 @@ const handleBookNow = async (e) => {
 
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3">
             <div className="absolute inset-0" onClick={() => setIsOpen(false)} />
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="relative z-10 bg-white border border-black/10 rounded-[2rem] w-full max-w-[360px] overflow-hidden shadow-2xl"
+              className="relative z-10 bg-white border border-black/10 rounded-[1.5rem] w-full max-w-[340px] overflow-hidden shadow-2xl"
             >
-              <div className="bg-slate-50 border-b border-black/5 p-6 flex justify-between items-center">
-                <h2 className="text-slate-900 text-3xl font-black italic tracking-tighter">
+              <div className="bg-slate-50 border-b border-black/5 px-5 py-3 flex justify-between items-center">
+                <h2 className="text-slate-900 text-2xl font-black italic tracking-tighter">
                   {showOtpScreen ? "VERIFY" : "₹299"}
                 </h2>
-                <div className="bg-orange-500/10 px-3 py-1 rounded-lg flex items-center gap-2 border border-orange-500/20">
-                  <Lock className="text-orange-600" size={14} />
-                  <span className="text-orange-600 text-[9px] font-black uppercase">Secure</span>
+                <div className="flex items-center gap-2">
+                  <div className="bg-orange-500/10 px-3 py-1 rounded-lg flex items-center gap-1.5 border border-orange-500/20">
+                    <Lock className="text-orange-600" size={12} />
+                    <span className="text-orange-600 text-[9px] font-black uppercase">Secure</span>
+                  </div>
+                  <button
+                    onClick={() => setIsOpen(false)}
+                    className="w-7 h-7 flex items-center justify-center rounded-full bg-slate-200 hover:bg-red-100 text-slate-500 hover:text-red-600 transition-colors"
+                  >
+                    <X size={13} />
+                  </button>
                 </div>
               </div>
 
-              <div className="p-8 pt-6 relative bg-white">
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"
-                >
-                  <X size={20} />
-                </button>
+              <div className="px-5 pt-3 pb-4 relative bg-white">
 
                 {bookingSuccess ? (
                   <div className="text-center py-6 space-y-4">
@@ -545,44 +534,46 @@ const handleBookNow = async (e) => {
                       Check your email <span className="text-orange-600 font-bold">{formData.email}</span> to login.
                     </p>
                   </div>
-                 ) : isLoginView ? (
-  <div className="space-y-4">
-    {error && (
-      <p className="text-red-600 text-[9px] font-bold text-center uppercase bg-red-50 py-2 rounded-lg border border-red-100">{error}</p>
-    )}
-    <p className="text-slate-500 text-[11px] font-bold uppercase text-center">Enter your registered email</p>
-    <input
-      type="email"
-      value={formData.email}
-      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-      className="vivid-input text-slate-900"
-      placeholder="your@email.com"
-    />
-    <button
-      onClick={async () => {
-        if (!formData.email) return setError("Please enter your email.");
-        setIsProcessing(true);
-        setError(null);
-        try {
-          const res = await fetch(`${API_URL}/api/auth/send-otp`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: formData.email }),
-          });
-          if (res.ok) { setShowOtpScreen(true); setIsLoginView(false); }
-          else { const d = await res.json(); setError(d.error || "Could not send OTP."); }
-        } catch { setError("Server connection failed."); }
-        finally { setIsProcessing(false); }
-      }}
-      className="w-full py-4 bg-orange-600 hover:bg-orange-700 text-white font-black uppercase text-[11px] rounded-xl"
-    >
-      {isProcessing ? <Loader2 className="animate-spin mx-auto" size={18} /> : "Send OTP"}
-    </button>
-    <button onClick={() => { setIsLoginView(false); setError(null); }}
-      className="w-full text-slate-400 text-[10px] font-bold uppercase tracking-widest hover:underline">
-      ← Back
-    </button>
-  </div>
+                ) : isLoginView ? (
+                  <div className="space-y-3">
+                    {error && (
+                      <p className="text-red-600 text-[9px] font-bold text-center uppercase bg-red-50 py-2 rounded-lg border border-red-100">{error}</p>
+                    )}
+                    <p className="text-slate-500 text-[11px] font-bold uppercase text-center">Enter your registered email</p>
+                    <input
+                      type="email"
+                      value={formData.email}
+                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                      className="vivid-input"
+                      placeholder="your@email.com"
+                    />
+                    <button
+                      onClick={async () => {
+                        if (!formData.email) return setError("Please enter your email.");
+                        setIsProcessing(true);
+                        setError(null);
+                        try {
+                          const res = await fetch(`${API_URL}/api/auth/send-otp`, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ email: formData.email }),
+                          });
+                          if (res.ok) { setShowOtpScreen(true); setIsLoginView(false); }
+                          else { const d = await res.json(); setError(d.error || "Could not send OTP."); }
+                        } catch { setError("Server connection failed."); }
+                        finally { setIsProcessing(false); }
+                      }}
+                      className="w-full py-3 bg-orange-600 hover:bg-orange-700 text-white font-black uppercase text-[11px] rounded-xl"
+                    >
+                      {isProcessing ? <Loader2 className="animate-spin mx-auto" size={18} /> : "Send OTP"}
+                    </button>
+                    <button
+                      onClick={() => { setIsLoginView(false); setError(null); }}
+                      className="w-full text-slate-400 text-[10px] font-bold uppercase tracking-widest hover:underline"
+                    >
+                      ← Back
+                    </button>
+                  </div>
 
                 ) : showOtpScreen ? (
                   <form onSubmit={handleVerifyOTP} className="space-y-6 text-center">
@@ -594,7 +585,7 @@ const handleBookNow = async (e) => {
                       maxLength={6}
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
-                      className="vivid-input text-center text-2xl tracking-[0.4em] font-black text-slate-900"
+                      className="vivid-input text-center text-2xl tracking-[0.4em] font-black"
                       placeholder="000000"
                     />
                     {error && (
@@ -602,18 +593,18 @@ const handleBookNow = async (e) => {
                         {error}
                       </p>
                     )}
-                    <button className="w-full py-4 bg-green-600 hover:bg-green-700 text-white font-black uppercase text-[11px] rounded-xl transition-colors">
+                    <button className="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-black uppercase text-[11px] rounded-xl transition-colors">
                       {isProcessing ? <Loader2 className="animate-spin mx-auto" size={18} /> : "Verify & Login"}
                     </button>
                   </form>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {error && (
                       <p className="text-red-600 text-[9px] font-bold text-center uppercase bg-red-50 py-2 rounded-lg border border-red-100">
                         {error}
                       </p>
                     )}
-                    <form onSubmit={handleBookNow} className="space-y-4">
+                    <form onSubmit={handleBookNow} className="space-y-2.5">
 
                       {/* Name */}
                       <input
@@ -622,7 +613,7 @@ const handleBookNow = async (e) => {
                         onBlur={(e) => {
                           if (e.target.value) saveToDb({ name: e.target.value, email: formData.email, phone: formData.phone });
                         }}
-                        className="vivid-input text-slate-900"
+                        className="vivid-input"
                         placeholder="Full Name"
                       />
 
@@ -635,19 +626,19 @@ const handleBookNow = async (e) => {
                         onBlur={(e) => {
                           if (e.target.value) saveToDb({ name: formData.name, email: e.target.value, phone: formData.phone });
                         }}
-                        className="vivid-input text-slate-900"
+                        className="vivid-input"
                         placeholder="Email Address"
                       />
 
-                      {/* ✅ Phone with Country Code */}
+                      {/* Phone with Country Code */}
                       <div className="relative" ref={dropdownRef}>
-                        <div className="flex items-center bg-[#f8fafc] border-[1.5px] border-[#e2e8f0] rounded-2xl overflow-visible focus-within:border-orange-500 focus-within:shadow-[0_0_0_4px_rgba(234,88,12,0.1)]">
+                        <div className={`phone-field-wrapper${phoneInputFocused ? " is-focused" : ""}`}>
 
                           {/* Country Code Button */}
                           <button
                             type="button"
                             onClick={() => setCountryDropdownOpen(!countryDropdownOpen)}
-                            className="flex items-center gap-1 px-3 py-4 border-r border-[#e2e8f0] bg-transparent cursor-pointer whitespace-nowrap hover:bg-orange-50 transition-colors rounded-l-2xl"
+                            className="flex items-center gap-1 px-2.5 py-3 border-r border-[#b0bec5] bg-transparent cursor-pointer whitespace-nowrap hover:bg-orange-50 transition-colors rounded-l-2xl"
                           >
                             <span className="text-lg">{selectedCountry.flag}</span>
                             <span className="text-[12px] font-black text-slate-700">{selectedCountry.dial}</span>
@@ -659,18 +650,19 @@ const handleBookNow = async (e) => {
                             type="tel"
                             value={phoneNumber}
                             onChange={(e) => setPhoneNumber(e.target.value.replace(/[^0-9]/g, ""))}
+                            onFocus={() => setPhoneInputFocused(true)}
                             onBlur={() => {
+                              setPhoneInputFocused(false);
                               if (phoneNumber) saveToDb({ name: formData.name, email: formData.email, phone: formData.phone });
                             }}
                             placeholder="Phone Number"
-                            className="flex-1 px-3 py-4 bg-transparent border-none outline-none text-[13px] font-bold text-slate-900 placeholder-[#94a3b8]"
+                            className="phone-number-input"
                           />
                         </div>
 
                         {/* Country Dropdown */}
                         {countryDropdownOpen && (
                           <div className="absolute top-[calc(100%+6px)] left-0 w-[260px] bg-white rounded-2xl shadow-2xl z-[99999] border border-[#e2e8f0] overflow-hidden">
-                            {/* Search */}
                             <div className="p-2">
                               <input
                                 type="text"
@@ -678,10 +670,9 @@ const handleBookNow = async (e) => {
                                 onChange={(e) => setCountrySearch(e.target.value)}
                                 placeholder="Search country..."
                                 autoFocus
-                                className="w-full px-3 py-2 border border-[#e2e8f0] rounded-xl text-[12px] outline-none focus:border-orange-500"
+                                className="w-full px-3 py-2 border border-[#b0bec5] rounded-xl text-[12px] outline-none focus:border-orange-500"
                               />
                             </div>
-                            {/* List */}
                             <div className="max-h-[180px] overflow-y-auto">
                               {filteredCountries.map((country) => (
                                 <div
@@ -705,17 +696,10 @@ const handleBookNow = async (e) => {
                         )}
                       </div>
 
-                      <button
-                        type="submit"
-                        className="w-full py-4 bg-orange-600 hover:bg-orange-700 text-white font-black uppercase text-[11px] rounded-xl transition-all shadow-lg shadow-orange-200"
-                      >
+                      <button type="submit" className="pay-btn">
                         {isProcessing ? <Loader2 className="animate-spin mx-auto" size={18} /> : "Finalize & Pay"}
                       </button>
-                      <button
-                        type="button"
-                        onClick={handleSwitchToLogin}
-                        className="w-full text-orange-600 text-[10px] font-black uppercase tracking-widest hover:underline pt-2"
-                      >
+                      <button type="button" onClick={handleSwitchToLogin} className="login-link">
                         Click here to login
                       </button>
                     </form>
@@ -728,25 +712,111 @@ const handleBookNow = async (e) => {
       </AnimatePresence>
 
       <style>{`
+        /* ─── Vivid Input (Name, Email, OTP) ─────────────────────────── */
         .vivid-input {
           width: 100%;
-          padding: 1rem 1.25rem;
-          background: #f8fafc;
-          border: 1.5px solid #e2e8f0;
-          border-radius: 1rem;
+          padding: 0.65rem 0.9rem;
+          background: #ffffff;
+          border: 1.5px solid #b0bec5;
+          border-radius: 0.75rem;
           outline: none;
-          transition: all 0.3s ease;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
           font-size: 13px;
-          font-weight: 700;
+          font-weight: 600;
+          color: #0f172a;
+          box-sizing: border-box;
         }
         .vivid-input::placeholder {
-          color: #94a3b8;
-          font-weight: 600;
+          color: #64748b;
+          font-weight: 400;
         }
         .vivid-input:focus {
           border-color: #EA580C;
           background: #ffffff;
-          box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.1), 0 4px 12px rgba(234, 88, 12, 0.1);
+          box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.10);
+        }
+
+        /* ─── Phone Field Wrapper ─────────────────────────────────────── */
+        .phone-field-wrapper {
+          display: flex;
+          align-items: center;
+          background: #ffffff;
+          border: 1.5px solid #b0bec5;
+          border-radius: 0.75rem;
+          overflow: visible;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .phone-field-wrapper.is-focused {
+          border-color: #EA580C;
+          box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.10);
+        }
+
+        /* ─── Phone Number Input ─────────────────────────────────────── */
+        .phone-number-input {
+          flex: 1;
+          padding: 0.65rem 0.65rem;
+          background: transparent;
+          border: none;
+          outline: none;
+          font-size: 13px;
+          font-weight: 600;
+          color: #0f172a;
+        }
+        .phone-number-input::placeholder {
+          color: #64748b;
+          font-weight: 400;
+        }
+
+        /* ─── Finalize button: clean flat orange, no heavy glow ─────── */
+        .pay-btn {
+          width: 100%;
+          padding: 0.7rem 1rem;
+          background: #EA580C;
+          color: #ffffff;
+          font-weight: 900;
+          font-size: 11px;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          border: none;
+          border-radius: 0.75rem;
+          cursor: pointer;
+          transition: background 0.15s ease;
+        }
+        .pay-btn:hover { background: #c2410c; }
+
+        /* ─── Login link separator ───────────────────────────────────── */
+        .login-link {
+          width: 100%;
+          padding-top: 0.6rem;
+          margin-top: 0.25rem;
+          border-top: 1px solid #f1f5f9;
+          color: #EA580C;
+          font-size: 10px;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.1em;
+          background: none;
+          border-left: none;
+          border-right: none;
+          border-bottom: none;
+          cursor: pointer;
+        }
+        .login-link:hover { text-decoration: underline; }
+
+        /* ─── Very small screens < 400px ────────────────────────────── */
+        @media (max-width: 400px) {
+          .vivid-input {
+            padding: 0.55rem 0.8rem;
+            font-size: 12px;
+          }
+          .phone-number-input {
+            padding: 0.55rem 0.55rem;
+            font-size: 12px;
+          }
+          .pay-btn {
+            padding: 0.6rem 1rem;
+            font-size: 10px;
+          }
         }
       `}</style>
     </>

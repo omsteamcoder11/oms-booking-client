@@ -1,17 +1,15 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useRef } from "react";
 import {
   motion,
-  AnimatePresence,
   useScroll,
   useTransform,
   useInView,
 } from "framer-motion";
 import {
   ShieldCheck, Lock, EyeOff, Server,
-  Database, CheckCircle2, Zap, Phone,
-  ArrowRight, X, QrCode,
+  Database, CheckCircle2, Zap, ArrowLeft,
 } from "lucide-react";
 
 /* ─── Google Fonts ─── */
@@ -115,7 +113,6 @@ function PrivacyCard({ item, index }) {
         borderColor: "#fdba74",
         boxShadow: "0 12px 40px rgba(249,115,22,0.08)",
       }}
-      className="privacy-card"
     >
       {/* Hover accent line */}
       <motion.div
@@ -128,17 +125,13 @@ function PrivacyCard({ item, index }) {
       />
 
       {/* Icon */}
-      <motion.div
-        whileHover={{ background: "var(--orange)", borderColor: "var(--orange)" }}
-        style={{
-          flexShrink: 0, width: 40, height: 40, borderRadius: "0.75rem",
-          background: "#fff7ed", border: "1px solid #fed7aa",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          transition: "background 0.3s, border-color 0.3s",
-        }}
-      >
+      <div style={{
+        flexShrink: 0, width: 40, height: 40, borderRadius: "0.75rem",
+        background: "#fff7ed", border: "1px solid #fed7aa",
+        display: "flex", alignItems: "center", justifyContent: "center",
+      }}>
         <Icon size={15} color="var(--orange)" />
-      </motion.div>
+      </div>
 
       {/* Text */}
       <div style={{ minWidth: 0 }}>
@@ -166,19 +159,16 @@ function PrivacyCard({ item, index }) {
   );
 }
 
-/* ─── CTA Card ─── */
-function CTACard({ onOpen }) {
+/* ─── CTA Info strip (no button) ─── */
+function CTAStrip() {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: "-40px" });
-  const [hovered, setHovered] = useState(false);
 
-  const orbs = [
-    { w: 220, h: 220, top: "-45%", left: "-8%", delay: 0 },
-    { w: 140, h: 140, top: "52%", left: "60%", delay: 0.5 },
-    { w: 90, h: 90, top: "2%", left: "84%", delay: 1.0 },
+  const bullets = [
+    "No commitment required",
+    "Response within 24 hrs",
+    "End-to-end encrypted call",
   ];
-
-  const bullets = ["No commitment required", "Response within 24 hrs", "End-to-end encrypted call"];
 
   return (
     <motion.div
@@ -186,290 +176,71 @@ function CTACard({ onOpen }) {
       initial={{ opacity: 0, y: 32 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       style={{
         position: "relative", overflow: "hidden",
         borderRadius: "1.75rem", background: "var(--orange)",
-        padding: "2rem 2rem", isolation: "isolate",
+        padding: "2rem", isolation: "isolate",
       }}
     >
-      {/* Pulsing orbs */}
-      {orbs.map((o, i) => (
-        <motion.div key={i} aria-hidden="true" style={{
+      {/* Decorative orbs */}
+      {[
+        { w: 220, h: 220, top: "-45%", left: "-8%" },
+        { w: 140, h: 140, top: "52%", left: "60%" },
+        { w: 90,  h: 90,  top: "2%",  left: "84%" },
+      ].map((o, i) => (
+        <div key={i} aria-hidden="true" style={{
           position: "absolute", borderRadius: "50%", background: "#fff",
-          width: o.w, height: o.h, top: o.top, left: o.left, pointerEvents: "none",
-        }}
-          animate={{
-            scale: hovered ? [1, 1.3, 1.1, 1] : [1, 1.08, 1],
-            opacity: hovered ? [0.1, 0.22, 0.1] : [0.07, 0.13, 0.07],
-          }}
-          transition={{ duration: hovered ? 1.8 : 3, repeat: Infinity, delay: o.delay, ease: "easeInOut" }}
-        />
+          width: o.w, height: o.h, top: o.top, left: o.left,
+          opacity: 0.08, pointerEvents: "none",
+        }} />
       ))}
 
-      {/* Shimmer */}
-      <motion.div aria-hidden="true" style={{
-        position: "absolute", inset: 0, pointerEvents: "none",
-        background: "linear-gradient(105deg, transparent 25%, rgba(255,255,255,0.14) 50%, transparent 75%)",
-        backgroundSize: "250% 100%",
-      }}
-        animate={{ backgroundPosition: hovered ? ["-250% 0", "250% 0"] : "-250% 0" }}
-        transition={{ duration: 0.75, ease: "easeInOut", repeat: hovered ? Infinity : 0, repeatDelay: 1.2 }}
-      />
-
-      {/* Grain */}
-      <div aria-hidden="true" style={{
-        position: "absolute", inset: 0, opacity: 0.035, pointerEvents: "none",
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`,
-        backgroundSize: "160px",
-      }} />
-
-      <div style={{ position: "relative", zIndex: 10, display: "flex", flexWrap: "wrap", alignItems: "center", gap: "1.5rem" }}>
-        {/* Left */}
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
-            <motion.div animate={{ rotate: hovered ? [0, -18, 18, -10, 0] : 0 }} transition={{ duration: 0.55 }}>
-              <Zap size={14} color="rgba(255,237,213,0.9)" fill="currentColor" />
-            </motion.div>
-            <span style={{
-              fontSize: "0.55rem", fontWeight: 900, textTransform: "uppercase",
-              letterSpacing: "0.25em", color: "rgba(255,237,213,0.9)",
-              fontFamily: "'DM Sans', sans-serif",
-            }}>Start today</span>
-          </div>
-
-          <motion.h3
-            animate={{ letterSpacing: hovered ? "-0.03em" : "-0.025em" }}
-            transition={{ duration: 0.35 }}
-            style={{
-              fontFamily: "'Bebas Neue', sans-serif",
-              fontSize: "clamp(1.6rem, 4vw, 2.2rem)",
-              color: "#fff", lineHeight: 1,
-              marginBottom: "0.5rem",
-            }}
-          >
-            Ready to get started?
-          </motion.h3>
-
-          <p style={{
-            color: "rgba(255,237,213,0.75)", fontSize: "0.7rem",
-            fontFamily: "'DM Sans', sans-serif", marginBottom: "0.75rem",
-          }}>
-            Book a secure discovery call with our team.
-          </p>
-
-          <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-            {bullets.map((b, i) => (
-              <motion.li key={b}
-                initial={{ opacity: 0, x: -12 }}
-                animate={inView ? { opacity: 1, x: 0 } : {}}
-                transition={{ duration: 0.4, delay: 0.4 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
-              >
-                <motion.div
-                  animate={{ scale: hovered ? [1, 1.8, 1] : 1 }}
-                  transition={{ duration: 0.4, delay: i * 0.07 }}
-                  style={{ width: 5, height: 5, borderRadius: "50%", background: "rgba(255,200,150,0.8)", flexShrink: 0 }}
-                />
-                <span style={{
-                  fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase",
-                  letterSpacing: "0.1em", color: "rgba(255,237,213,0.7)",
-                  fontFamily: "'DM Sans', sans-serif",
-                }}>{b}</span>
-              </motion.li>
-            ))}
-          </ul>
-        </div>
-
-        {/* CTA button */}
-        <motion.button
-          onClick={onOpen}
-          whileHover={{ scale: 1.05, y: -2 }}
-          whileTap={{ scale: 0.95 }}
-          style={{
-            flexShrink: 0, position: "relative", overflow: "hidden",
-            padding: "1rem 1.5rem", background: "#fff", color: "var(--orange)",
-            fontFamily: "'DM Sans', sans-serif", fontWeight: 900,
-            fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.15em",
-            borderRadius: "1rem", border: "none", cursor: "pointer",
-            display: "flex", alignItems: "center", gap: "0.5rem",
-            boxShadow: "0 20px 50px rgba(0,0,0,0.2)",
-          }}
-        >
-          <motion.div aria-hidden="true"
-            style={{ position: "absolute", inset: 0, background: "#fff7ed", transformOrigin: "left" }}
-            initial={{ scaleX: 0 }}
-            whileHover={{ scaleX: 1 }}
-            transition={{ duration: 0.28 }}
-          />
-          <span style={{ position: "relative", display: "flex", alignItems: "center", gap: "0.4rem" }}>
-            <Phone size={12} />
-            Book a Call
-            <motion.span
-              animate={{ x: hovered ? [0, 5, 0] : 0 }}
-              transition={{ duration: 0.7, repeat: hovered ? Infinity : 0, ease: "easeInOut" }}
-            >
-              <ArrowRight size={12} />
-            </motion.span>
-          </span>
-        </motion.button>
-      </div>
-
-      {/* Bottom glow */}
-      <motion.div aria-hidden="true"
-        style={{
-          position: "absolute", bottom: 0, left: "2rem", right: "2rem",
-          height: 1, background: "rgba(255,255,255,0.3)", borderRadius: 999,
-        }}
-        animate={{ opacity: hovered ? [0.3, 0.7, 0.3] : 0.2 }}
-        transition={{ duration: 1.5, repeat: Infinity }}
-      />
-    </motion.div>
-  );
-}
-
-/* ─── Modal Step 1 ─── */
-function ModalStep1({ onNext }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const valid = name.trim().length > 1 && phone.trim().length > 5;
-
-  const inputStyle = {
-    width: "100%", background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)",
-    padding: "0.75rem 1rem", borderRadius: "0.75rem", color: "#fff",
-    outline: "none", fontSize: "0.85rem", fontFamily: "'DM Sans', sans-serif",
-    transition: "border-color 0.2s",
-  };
-
-  return (
-    <motion.div key="s1" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.28 }}>
-      <p style={{
-        fontSize: "0.55rem", fontWeight: 900, textTransform: "uppercase",
-        letterSpacing: "0.25em", color: "var(--orange)",
-        fontFamily: "'DM Sans', sans-serif", marginBottom: "0.25rem",
-      }}>Step 1 of 2</p>
-      <h2 style={{
-        fontFamily: "'Bebas Neue', sans-serif",
-        fontSize: "1.7rem", color: "#fff", marginBottom: "1.5rem",
-        letterSpacing: "0.02em",
-      }}>
-        Project <span style={{ color: "var(--orange)" }}>Inquiry</span>
-      </h2>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-        <div>
-          <label style={{
-            display: "block", fontSize: "0.55rem", fontWeight: 900,
-            textTransform: "uppercase", letterSpacing: "0.2em",
-            color: "rgba(255,255,255,0.35)", marginBottom: "0.4rem",
+      <div style={{ position: "relative", zIndex: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
+          <Zap size={14} color="rgba(255,237,213,0.9)" fill="currentColor" />
+          <span style={{
+            fontSize: "0.55rem", fontWeight: 900, textTransform: "uppercase",
+            letterSpacing: "0.25em", color: "rgba(255,237,213,0.9)",
             fontFamily: "'DM Sans', sans-serif",
-          }}>Full Name</label>
-          <input type="text" value={name} onChange={e => setName(e.target.value)}
-            placeholder="Jane Smith" style={inputStyle}
-            onFocus={e => e.target.style.borderColor = "var(--orange)"}
-            onBlur={e => e.target.style.borderColor = "rgba(255,255,255,0.1)"}
-          />
+          }}>Get in touch</span>
         </div>
-        <div>
-          <label style={{
-            display: "block", fontSize: "0.55rem", fontWeight: 900,
-            textTransform: "uppercase", letterSpacing: "0.2em",
-            color: "rgba(255,255,255,0.35)", marginBottom: "0.4rem",
-            fontFamily: "'DM Sans', sans-serif",
-          }}>Contact Number</label>
-          <input type="tel" value={phone} onChange={e => setPhone(e.target.value)}
-            placeholder="+91 98XXXXXXXX" style={inputStyle}
-            onFocus={e => e.target.style.borderColor = "var(--orange)"}
-            onBlur={e => e.target.style.borderColor = "rgba(255,255,255,0.1)"}
-          />
-        </div>
-        <motion.button onClick={onNext} disabled={!valid} whileTap={{ scale: 0.97 }}
-          style={{
-            width: "100%", padding: "0.875rem",
-            background: valid ? "var(--orange)" : "rgba(255,255,255,0.08)",
-            color: valid ? "#fff" : "rgba(255,255,255,0.25)",
-            fontFamily: "'DM Sans', sans-serif", fontWeight: 900,
-            fontSize: "0.7rem", textTransform: "uppercase", letterSpacing: "0.15em",
-            borderRadius: "0.75rem", border: "none", cursor: valid ? "pointer" : "not-allowed",
-            display: "flex", alignItems: "center", justifyContent: "center", gap: "0.5rem",
-            transition: "background 0.25s, color 0.25s",
-            boxShadow: valid ? "0 8px 30px rgba(249,115,22,0.3)" : "none",
-          }}
-        >
-          Verify &amp; Next <ArrowRight size={13} />
-        </motion.button>
-      </div>
-    </motion.div>
-  );
-}
 
-/* ─── Modal Step 2 ─── */
-function ModalStep2({ onClose }) {
-  return (
-    <motion.div key="s2" initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.28 }}
-      style={{ textAlign: "center" }}>
-      <p style={{
-        fontSize: "0.55rem", fontWeight: 900, textTransform: "uppercase",
-        letterSpacing: "0.25em", color: "var(--orange)",
-        fontFamily: "'DM Sans', sans-serif", marginBottom: "0.25rem",
-      }}>Step 2 of 2</p>
-      <h2 style={{
-        fontFamily: "'Bebas Neue', sans-serif",
-        fontSize: "1.7rem", color: "#fff", marginBottom: "1.25rem",
-      }}>
-        Secure <span style={{ color: "var(--orange)" }}>Scan</span>
-      </h2>
+        <h3 style={{
+          fontFamily: "'Bebas Neue', sans-serif",
+          fontSize: "clamp(1.6rem, 4vw, 2.2rem)",
+          color: "#fff", lineHeight: 1, marginBottom: "0.5rem",
+        }}>
+          Ready to get started?
+        </h3>
 
-      <div style={{
-        position: "relative", background: "#fff", padding: "1rem",
-        borderRadius: "1.25rem", display: "inline-block",
-        boxShadow: "0 20px 60px rgba(0,0,0,0.4)",
-      }}>
-        <QrCode size={110} color="#0f172a" />
-        <motion.div
-          animate={{ top: ["5%", "88%"] }}
-          transition={{ duration: 1.6, repeat: Infinity, repeatType: "reverse", ease: "easeInOut" }}
-          style={{
-            position: "absolute", left: "0.75rem", right: "0.75rem",
-            height: 2, background: "var(--orange)",
-            boxShadow: "0 0 10px var(--orange)",
-          }}
-        />
-      </div>
-
-      <div style={{ marginTop: "1.25rem", marginBottom: "1.5rem" }}>
         <p style={{
-          fontSize: "0.6rem", fontWeight: 900, textTransform: "uppercase",
-          letterSpacing: "0.2em", color: "rgba(255,255,255,0.3)",
-          fontFamily: "'DM Sans', sans-serif", marginBottom: "0.6rem",
-        }}>Authenticating Node…</p>
-        <div style={{ display: "flex", justifyContent: "center", gap: "0.4rem" }}>
-          {[0, 1, 2].map(i => (
-            <motion.div key={i}
-              style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--orange)" }}
-              animate={{ opacity: [0.3, 1, 0.3] }}
-              transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.2 }}
-            />
-          ))}
-        </div>
-      </div>
+          color: "rgba(255,237,213,0.75)", fontSize: "0.7rem",
+          fontFamily: "'DM Sans', sans-serif", marginBottom: "1rem",
+        }}>
+          Reach out to our team for a secure discovery session.
+        </p>
 
-      <button onClick={onClose} style={{
-        width: "100%", padding: "0.75rem",
-        borderRadius: "0.75rem", border: "1px solid rgba(255,255,255,0.1)",
-        background: "transparent", color: "rgba(255,255,255,0.35)",
-        fontSize: "0.65rem", fontWeight: 900, textTransform: "uppercase",
-        letterSpacing: "0.15em", cursor: "pointer", fontFamily: "'DM Sans', sans-serif",
-        transition: "border-color 0.2s, color 0.2s",
-      }}
-        onMouseEnter={e => { e.target.style.color = "#fff"; e.target.style.borderColor = "rgba(255,255,255,0.2)"; }}
-        onMouseLeave={e => { e.target.style.color = "rgba(255,255,255,0.35)"; e.target.style.borderColor = "rgba(255,255,255,0.1)"; }}
-      >
-        Cancel
-      </button>
+        <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "0.4rem" }}>
+          {bullets.map((b, i) => (
+            <motion.li key={b}
+              initial={{ opacity: 0, x: -12 }}
+              animate={inView ? { opacity: 1, x: 0 } : {}}
+              transition={{ duration: 0.4, delay: 0.4 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
+              style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
+            >
+              <div style={{
+                width: 5, height: 5, borderRadius: "50%",
+                background: "rgba(255,200,150,0.8)", flexShrink: 0,
+              }} />
+              <span style={{
+                fontSize: "0.6rem", fontWeight: 700, textTransform: "uppercase",
+                letterSpacing: "0.1em", color: "rgba(255,237,213,0.7)",
+                fontFamily: "'DM Sans', sans-serif",
+              }}>{b}</span>
+            </motion.li>
+          ))}
+        </ul>
+      </div>
     </motion.div>
   );
 }
@@ -478,16 +249,8 @@ function ModalStep2({ onClose }) {
    MAIN COMPONENT
 ════════════════════════════════════ */
 export default function Privacy() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [step, setStep] = useState(1);
-
   const { scrollYProgress } = useScroll();
   const progressWidth = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
-
-  const handleClose = () => {
-    setIsOpen(false);
-    setTimeout(() => setStep(1), 350);
-  };
 
   return (
     <>
@@ -497,19 +260,39 @@ export default function Privacy() {
         minHeight: "100vh", background: "var(--cream)",
         fontFamily: "'DM Sans', sans-serif", overflowX: "hidden",
       }}>
-        {/* Scroll progress */}
-        <motion.div
-          style={{
-            position: "fixed", top: 0, left: 0, height: 3,
-            background: "var(--orange)", zIndex: 50,
-            width: progressWidth, transformOrigin: "left",
-          }}
-        />
+        {/* Scroll progress bar */}
+        <motion.div style={{
+          position: "fixed", top: 0, left: 0, height: 3,
+          background: "var(--orange)", zIndex: 50,
+          width: progressWidth, transformOrigin: "left",
+        }} />
 
-        <main style={{
-          maxWidth: "80rem", margin: "0 auto",
-          padding: "4rem 2rem 6rem",
-        }}>
+        <main style={{ maxWidth: "80rem", margin: "0 auto", padding: "4rem 2rem 6rem" }}>
+
+          {/* ── Back button ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            style={{ marginBottom: 40 }}
+          >
+            <button
+              onClick={() => window.history.back()}
+              style={{
+                display: "inline-flex", alignItems: "center", gap: 7,
+                fontSize: 10, fontWeight: 700, letterSpacing: "0.2em",
+                textTransform: "uppercase", color: "#9e9b93",
+                background: "none", border: "none", cursor: "pointer",
+                padding: 0, fontFamily: "'DM Sans', sans-serif",
+              }}
+              onMouseEnter={e => e.currentTarget.style.color = "#f97316"}
+              onMouseLeave={e => e.currentTarget.style.color = "#9e9b93"}
+            >
+              <ArrowLeft size={12} strokeWidth={2.5} />
+              Return to Systems
+            </button>
+          </motion.div>
+
           {/* ── HERO SECTION ── */}
           <div style={{
             display: "grid",
@@ -519,6 +302,7 @@ export default function Privacy() {
 
             {/* LEFT — sticky heading */}
             <div style={{ position: "sticky", top: "2rem", alignSelf: "start" }}>
+
               {/* Badge */}
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
@@ -603,9 +387,7 @@ export default function Privacy() {
                     letterSpacing: "0.15em", color: "var(--orange)",
                   }}>Secure Operation</span>
                 </div>
-                <p style={{
-                  fontSize: "0.7rem", color: "rgba(255,255,255,0.45)", lineHeight: 1.65,
-                }}>
+                <p style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.45)", lineHeight: 1.65 }}>
                   Your session is protected by OMS-Firewall v4. No unauthorized logging is permitted across any node.
                 </p>
                 <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
@@ -637,8 +419,7 @@ export default function Privacy() {
               >
                 <p style={{
                   fontSize: "clamp(0.9rem, 1.8vw, 1.1rem)",
-                  color: "#475569", lineHeight: 1.65, fontStyle: "italic",
-                  fontWeight: 400,
+                  color: "#475569", lineHeight: 1.65, fontStyle: "italic", fontWeight: 400,
                 }}>
                   "At Orange Mega, data privacy isn't just a policy — it's hard-coded into our architecture. We prioritize absolute anonymity and end-to-end encryption."
                 </p>
@@ -692,80 +473,12 @@ export default function Privacy() {
                 </ul>
               </motion.div>
 
-              {/* CTA Card */}
-              <CTACard onOpen={() => setIsOpen(true)} />
+              {/* CTA info strip — no button */}
+              <CTAStrip />
+
             </div>
           </div>
         </main>
-
-        {/* ════ MODAL ════ */}
-        <AnimatePresence>
-          {isOpen && (
-            <>
-              <motion.div
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                onClick={handleClose}
-                style={{
-                  position: "fixed", inset: 0, zIndex: 100,
-                  background: "rgba(0,0,0,0.92)", backdropFilter: "blur(20px)",
-                }}
-              />
-              <div style={{
-                position: "fixed", inset: 0, zIndex: 101,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                padding: "1rem", pointerEvents: "none",
-              }}>
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.93, y: 16 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 8 }}
-                  transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                  onClick={e => e.stopPropagation()}
-                  style={{
-                    position: "relative", width: "100%", maxWidth: 380,
-                    background: "#0d0e12", border: "1px solid rgba(255,255,255,0.08)",
-                    borderRadius: "2rem", padding: "1.75rem",
-                    boxShadow: "0 40px 100px rgba(0,0,0,0.6)",
-                    pointerEvents: "auto",
-                  }}
-                >
-                  {/* Close */}
-                  <button onClick={handleClose} style={{
-                    position: "absolute", top: "1.25rem", right: "1.25rem",
-                    width: 32, height: 32, display: "flex", alignItems: "center",
-                    justifyContent: "center", borderRadius: "0.5rem",
-                    border: "none", background: "transparent",
-                    color: "rgba(255,255,255,0.2)", cursor: "pointer",
-                    transition: "background 0.2s, color 0.2s",
-                  }}
-                    onMouseEnter={e => { e.currentTarget.style.background = "rgba(255,255,255,0.08)"; e.currentTarget.style.color = "#fff"; }}
-                    onMouseLeave={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = "rgba(255,255,255,0.2)"; }}
-                  >
-                    <X size={17} />
-                  </button>
-
-                  {/* Step dots */}
-                  <div style={{ display: "flex", gap: "0.4rem", marginBottom: "1.5rem" }}>
-                    {[1, 2].map(s => (
-                      <motion.div key={s}
-                        animate={{ flex: step >= s ? 1 : "0 0 20px", background: step >= s ? "var(--orange)" : "rgba(255,255,255,0.1)" }}
-                        transition={{ duration: 0.35 }}
-                        style={{ height: 4, borderRadius: 999 }}
-                      />
-                    ))}
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    {step === 1
-                      ? <ModalStep1 key="s1" onNext={() => setStep(2)} />
-                      : <ModalStep2 key="s2" onClose={handleClose} />
-                    }
-                  </AnimatePresence>
-                </motion.div>
-              </div>
-            </>
-          )}
-        </AnimatePresence>
       </div>
     </>
   );

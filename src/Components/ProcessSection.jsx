@@ -41,37 +41,39 @@ const parseFeatures = (features) => {
 
 /* ================= PACKAGE CARD ================= */
 const PackageCard = ({ title, type, price, originalPrice, icon: Icon, features, featured, onSelect }) => (
-  <div className={`relative flex flex-col p-5 rounded-[1.5rem] border-2 transition-all duration-300 ${
+  <div className={`relative flex flex-col p-4 sm:p-5 rounded-2xl border-2 transition-all duration-300 ${
     featured
       ? "bg-white text-[#0b1220] border-orange-500 shadow-xl"
       : "bg-white/5 border-white/10 text-white hover:border-white/30"
   }`}>
     {featured && (
-      <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-[8px] font-black px-4 py-1 rounded-full tracking-widest uppercase whitespace-nowrap">
+      <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-orange-500 text-white text-[8px] font-black px-3 py-1 rounded-full tracking-widest uppercase whitespace-nowrap">
         Most Popular
       </div>
     )}
 
-    <div className="flex items-center justify-between mb-4">
+    {/* Icon + Price row */}
+    <div className="flex items-center justify-between mb-3">
       <div className={`p-2 rounded-xl ${featured ? "bg-orange-500 text-white" : "bg-orange-500/10 text-orange-500"}`}>
-        <Icon size={18} />
+        <Icon size={16} />
       </div>
       <div className="text-right">
-        <p className={`text-[9px] font-black uppercase tracking-widest ${featured ? "text-zinc-400" : "text-zinc-500"}`}>Starting At</p>
+        <p className={`text-[8px] font-black uppercase tracking-widest ${featured ? "text-zinc-400" : "text-zinc-500"}`}>Starting At</p>
         {originalPrice && (
           <div className="relative inline-block">
-            <p className="text-xs font-black text-zinc-400">{originalPrice}</p>
+            <p className="text-[11px] font-black text-zinc-400">{originalPrice}</p>
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
               <div className="w-full h-[2px] bg-red-500 rotate-[-12deg]" />
             </div>
           </div>
         )}
-        <p className={`text-xl font-[1000] tracking-tighter ${featured ? "text-orange-500" : "text-orange-400"}`}>{price}</p>
+        <p className={`text-lg sm:text-xl font-[1000] tracking-tighter leading-none ${featured ? "text-orange-500" : "text-orange-400"}`}>{price}</p>
       </div>
     </div>
 
-    <div className="mb-4">
-      <h3 className="text-base font-[1000] uppercase tracking-tight italic border-l-4 border-orange-500 pl-3">
+    {/* Plan name */}
+    <div className="mb-3">
+      <h3 className="text-sm sm:text-base font-[1000] uppercase tracking-tight italic border-l-4 border-orange-500 pl-3 leading-tight">
         {title}
       </h3>
       <p className={`text-[8px] font-black uppercase tracking-widest pl-4 mt-0.5 ${
@@ -79,10 +81,11 @@ const PackageCard = ({ title, type, price, originalPrice, icon: Icon, features, 
       }`}>{type} Website</p>
     </div>
 
-    <ul className="space-y-2 mb-5 flex-grow">
+    {/* Features */}
+    <ul className="space-y-1.5 mb-4 flex-grow">
       {features.map((f, i) => (
-        <li key={i} className="flex items-center gap-2 text-xs font-bold">
-          <Check className="text-orange-500 shrink-0" size={11} strokeWidth={4} />
+        <li key={i} className="flex items-center gap-2 text-[11px] sm:text-xs font-bold">
+          <Check className="text-orange-500 shrink-0" size={10} strokeWidth={4} />
           <span className={featured ? "text-zinc-600" : "text-zinc-400"}>{f}</span>
         </li>
       ))}
@@ -90,7 +93,7 @@ const PackageCard = ({ title, type, price, originalPrice, icon: Icon, features, 
 
     <button
       onClick={() => onSelect({ title, type, price, originalPrice })}
-      className={`w-full py-3 rounded-xl text-[9px] font-black uppercase tracking-[0.25em] transition-all active:scale-95 ${
+      className={`w-full py-2.5 sm:py-3 rounded-xl text-[9px] font-black uppercase tracking-[0.2em] transition-all active:scale-95 ${
         featured
           ? "bg-[#0b1220] text-white hover:bg-orange-600"
           : "bg-orange-500 text-white border-b-4 border-orange-700 active:border-b-0 active:translate-y-1"
@@ -227,31 +230,31 @@ export default function PrestigePage() {
   };
 
   return (
-    // ✅ FIXED: removed min-h-screen — it was causing dark bg to bleed into HeroSection above
-<div className="bg-[#0b1220] text-white selection:bg-orange-500 overflow-hidden font-sans">
+    <div className="bg-[#0b1220] text-white selection:bg-orange-500 overflow-hidden font-sans">
+
       {/* 1. HERO */}
-      <section className="pt-20 pb-8 md:pt-32 md:pb-12 px-4 sm:px-6 md:px-12 text-center">
+      <section className="pt-14 pb-6 sm:pt-20 sm:pb-8 md:pt-32 md:pb-12 px-4 sm:px-6 md:px-12 text-center">
         <div className="max-w-3xl mx-auto">
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-[1000] tracking-tighter leading-[0.9] uppercase mb-4">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-[1000] tracking-tighter leading-[0.9] uppercase mb-3">
             REFINED <br />
             <span className="text-orange-500 italic">PACKAGES.</span>
           </h1>
-          <div className="h-1 w-12 bg-orange-500 mx-auto rounded-full mb-4" />
-          <p className="text-zinc-500 text-[9px] font-black tracking-[0.35em] uppercase">
+          <div className="h-1 w-10 bg-orange-500 mx-auto rounded-full mb-3" />
+          <p className="text-zinc-500 text-[9px] font-black tracking-[0.3em] uppercase">
             Marthandam's Elite Software Standards
           </p>
         </div>
       </section>
 
       {/* 2. PACKAGE GRID */}
-      <section className="pb-10 md:pb-16 px-4 sm:px-6 md:px-12">
+      <section className="pb-8 md:pb-16 px-4 sm:px-6 md:px-12">
         <div className="max-w-6xl mx-auto">
           {plansLoading ? (
             <div className="flex items-center justify-center h-40">
               <Loader2 className="w-7 h-7 text-orange-500 animate-spin" />
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
               {plans.map((plan, i) => (
                 <PackageCard key={i} {...plan} onSelect={handleSelect} />
               ))}
@@ -261,30 +264,30 @@ export default function PrestigePage() {
       </section>
 
       {/* 3. CONTACT SECTION */}
-      <section ref={contactRef} className="bg-white pt-10 pb-10 md:pt-14 md:pb-14 px-4 sm:px-6 md:px-12 border-t-4 border-orange-500">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+      <section ref={contactRef} className="bg-white pt-8 pb-8 sm:pt-10 sm:pb-10 md:pt-14 md:pb-14 px-4 sm:px-6 md:px-12 border-t-4 border-orange-500">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-center">
 
           {/* Left heading */}
           <div className="text-center lg:text-left">
-            <h2 className="text-3xl sm:text-5xl md:text-6xl font-[1000] text-[#0b1220] leading-[0.85] tracking-tighter mb-4 uppercase">
+            <h2 className="text-2xl sm:text-4xl md:text-6xl font-[1000] text-[#0b1220] leading-[0.85] tracking-tighter mb-3 uppercase">
               SECURE <br />
               <span className="text-orange-500 italic">PROJECT.</span>
             </h2>
             <div className="hidden lg:block h-2 w-20 bg-[#0b1220] rounded-full" />
-            <p className="mt-4 text-zinc-400 font-black uppercase text-[9px] tracking-[0.3em]">
+            <p className="mt-3 text-zinc-400 font-black uppercase text-[9px] tracking-[0.3em]">
               Precision Built • Marthandam Crafted
             </p>
           </div>
 
           {/* Right form */}
-          <div className="bg-[#0b1220] p-5 sm:p-8 rounded-[2rem] border-b-8 border-orange-500 shadow-xl">
+          <div className="bg-[#0b1220] p-4 sm:p-6 md:p-8 rounded-2xl border-b-8 border-orange-500 shadow-xl">
             {submitted ? (
-              <div className="text-center py-8 space-y-4">
-                <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto border border-green-500/20">
-                  <CheckCircle2 className="text-green-400" size={32} />
+              <div className="text-center py-6 space-y-4">
+                <div className="w-14 h-14 bg-green-500/10 rounded-full flex items-center justify-center mx-auto border border-green-500/20">
+                  <CheckCircle2 className="text-green-400" size={28} />
                 </div>
                 <div>
-                  <p className="text-white font-black uppercase text-base tracking-wide">Payment Successful! 🎉</p>
+                  <p className="text-white font-black uppercase text-sm tracking-wide">Payment Successful! 🎉</p>
                   <p className="text-white/40 text-xs mt-2">
                     We'll reach out to you shortly at <br />
                     <span className="text-orange-400">{formData.phone}</span>
@@ -292,15 +295,15 @@ export default function PrestigePage() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4">
                 {selectedPlan ? (
-                  <div className="p-4 bg-orange-500/10 rounded-xl border border-orange-500/20">
-                    <div className="flex justify-between items-center">
-                      <div>
-                        <h4 className="text-white font-black uppercase italic text-sm">{selectedPlan.title}</h4>
+                  <div className="p-3 sm:p-4 bg-orange-500/10 rounded-xl border border-orange-500/20">
+                    <div className="flex justify-between items-center gap-2">
+                      <div className="min-w-0">
+                        <h4 className="text-white font-black uppercase italic text-xs sm:text-sm truncate">{selectedPlan.title}</h4>
                         <p className="text-[8px] text-orange-500 uppercase tracking-widest font-black">{selectedPlan.type} Website</p>
                       </div>
-                      <p className="text-orange-500 font-black text-xl tracking-tighter">{selectedPlan.price}</p>
+                      <p className="text-orange-500 font-black text-base sm:text-xl tracking-tighter shrink-0">{selectedPlan.price}</p>
                     </div>
                   </div>
                 ) : (
@@ -315,21 +318,21 @@ export default function PrestigePage() {
                   </p>
                 )}
 
-                <div className="space-y-3">
-                  <div className="flex items-center gap-3 p-3.5 bg-white rounded-xl border-2 border-orange-500 focus-within:ring-4 focus-within:ring-orange-500/20 transition-all">
-                    <User className="text-[#0b1220] shrink-0" size={17} />
+                <div className="space-y-2.5 sm:space-y-3">
+                  <div className="flex items-center gap-2.5 p-3 sm:p-3.5 bg-white rounded-xl border-2 border-orange-500 focus-within:ring-4 focus-within:ring-orange-500/20 transition-all">
+                    <User className="text-[#0b1220] shrink-0" size={15} />
                     <input
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       onBlur={() => savePartial(formData.name, formData.phone)}
-                      className="bg-transparent w-full outline-none font-black text-[#0b1220] uppercase text-sm placeholder:text-slate-500 placeholder:normal-case placeholder:font-medium"
+                      className="bg-transparent w-full outline-none font-black text-[#0b1220] uppercase text-xs sm:text-sm placeholder:text-slate-500 placeholder:normal-case placeholder:font-medium"
                       placeholder="Your Full Name"
                     />
                   </div>
 
-                  <div className="flex items-center gap-3 p-3.5 bg-white rounded-xl border-2 border-orange-500 focus-within:ring-4 focus-within:ring-orange-500/20 transition-all">
-                    <Phone className="text-[#0b1220] shrink-0" size={17} />
+                  <div className="flex items-center gap-2.5 p-3 sm:p-3.5 bg-white rounded-xl border-2 border-orange-500 focus-within:ring-4 focus-within:ring-orange-500/20 transition-all">
+                    <Phone className="text-[#0b1220] shrink-0" size={15} />
                     <input
                       required
                       type="tel"
@@ -339,7 +342,7 @@ export default function PrestigePage() {
                         setFormData({ ...formData, phone: val });
                       }}
                       onBlur={() => savePartial(formData.name, formData.phone)}
-                      className="bg-transparent w-full outline-none font-black text-[#0b1220] text-sm placeholder:text-slate-500 placeholder:font-medium"
+                      className="bg-transparent w-full outline-none font-black text-[#0b1220] text-xs sm:text-sm placeholder:text-slate-500 placeholder:font-medium"
                       placeholder="10-Digit Mobile Number"
                     />
                   </div>
@@ -347,10 +350,10 @@ export default function PrestigePage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-[1000] text-sm uppercase tracking-[0.25em] shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-3"
+                    className="w-full py-3 sm:py-4 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-[1000] text-xs sm:text-sm uppercase tracking-[0.2em] shadow-lg transition-all active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-2"
                   >
                     {isSubmitting ? (
-                      <><Loader2 className="animate-spin" size={18} /> Validating...</>
+                      <><Loader2 className="animate-spin" size={16} /> Validating...</>
                     ) : (
                       "Finalize Order"
                     )}
